@@ -31,6 +31,8 @@ def fish_art(species):
     color = escape(species['color'], {'"': '&quot;'})
     shape = species.get('shape', 'streamlined')
     pattern = species.get('pattern', 'plain')
+    fin_color = escape(species.get('finColor', species['color']), {'"': '&quot;'})
+    belly_color = escape(species.get('bellyColor', '#e6dfbf'), {'"': '&quot;'})
     bodies = {
         'streamlined': 'M12 56Q32 30 88 30Q144 28 190 49L204 41 232 24 222 56 232 88 204 71 190 63Q133 88 77 81Q30 77 12 56Z',
         'slim': 'M10 56Q42 38 91 39Q151 38 194 50L233 28 222 56 233 84 194 62Q135 77 75 73Q30 71 10 56Z',
@@ -44,6 +46,11 @@ def fish_art(species):
         'ray': 'M14 56L55 43Q73 19 104 6L116 33Q131 47 158 51L239 54 158 60Q131 65 116 80L104 106Q73 94 55 69Z',
         'thresher': 'M7 56Q45 34 103 38L130 14 139 40 186 50Q209 15 234 3L220 44 211 58 232 77 203 70 186 63Q131 81 86 77L69 95 66 74Q28 70 7 56Z',
         'hammerhead': 'M12 39Q16 29 26 39L34 48Q97 32 119 37L140 13 147 40 187 50L230 21 218 56 231 87 187 63Q123 87 82 73L63 95 61 70 34 65 25 76Q14 86 12 73L20 56Z',
+        'trout': 'M10 56Q34 29 92 30Q147 31 191 49L232 29 222 56 232 84 191 63Q137 87 81 81Q29 76 10 56Z',
+        'perch': 'M10 56Q32 24 94 28Q153 30 190 49L231 31 220 56 231 81 190 64Q130 89 77 82Q27 76 10 56Z',
+        'bream': 'M13 56Q26 15 92 12Q153 14 188 47L229 28 218 56 229 84 188 67Q137 106 75 97Q25 90 13 56Z',
+        'carp': 'M12 57Q28 21 94 22Q152 23 190 48L230 33 220 56 230 81 190 65Q135 100 77 90Q28 82 12 57Z',
+        'pike': 'M5 56L28 47Q80 38 157 44L194 51 234 33 223 56 234 80 193 63Q113 80 45 68L13 65Z',
     }
     body = bodies[shape]
     decorations = ''
@@ -61,11 +68,24 @@ def fish_art(species):
         decorations += '<ellipse cx="63" cy="51" rx="7" ry="9" fill="#253337" opacity=".8"/>'
     if pattern == 'tail-spot':
         decorations += '<circle cx="181" cy="55" r="5" fill="#243534" stroke="#cfbf89"/>'
+    if pattern in ('pale-spots', 'trout-spots'):
+        for i in range(32):
+            x, y = 48 + (i * 29) % 138, 34 + (i * 17) % 42
+            spot = '#e0cc9d' if pattern == 'pale-spots' else ('#b04d3d' if i % 4 == 0 else '#354d40')
+            decorations += f'<circle cx="{x}" cy="{y}" r="2.2" fill="{spot}" stroke="#ded3ac" stroke-width=".75"/>'
+    if pattern == 'large-scales':
+        decorations += ''.join(f'<path d="M{x} {y}q6 9 13 0" fill="none" stroke="#655e3a" stroke-width="1.4" opacity=".65"/>' for y in range(33, 88, 11) for x in range(49 + y % 4, 184, 14))
     scales = ''.join(f'<path d="M{x} {y}q5 4 9 0" fill="none" stroke="#eef3df" stroke-width=".7" opacity=".2"/>' for y in range(39, 80, 8) for x in range(48 + (y % 3) * 3, 186, 12))
     fins = ''
     if shape not in ('eel', 'ray', 'flat', 'sole', 'thresher', 'hammerhead'):
-        dorsal = 'M70 31Q76 3 83 29L92 1 98 28 111 5 115 29 127 10 130 30 144 19 146 35' if shape == 'rooster' else 'M64 32L77 10 95 23 120 17 143 35'
-        fins = f'<path d="{dorsal}" fill="{color}" stroke="#b7c6b9" stroke-width="1" opacity=".88"/><path d="M92 78L114 101 129 81" fill="{color}" stroke="#bdc9b5" stroke-width="1"/>'
+        dorsal = {
+            'rooster': 'M70 31Q76 3 83 29L92 1 98 28 111 5 115 29 127 10 130 30 144 19 146 35',
+            'perch': 'M61 32L66 16 75 26 82 9 91 24 99 8 107 25 117 13 129 31 147 20 162 41',
+            'pike': 'M154 46L164 24 187 46',
+        }.get(shape, 'M64 32L77 10 95 23 120 17 143 35')
+        fins = f'<path d="{dorsal}" fill="{fin_color}" stroke="#b7c6b9" stroke-width="1" opacity=".88"/><path d="M92 78L114 101 129 81" fill="{fin_color}" stroke="#bdc9b5" stroke-width="1"/>'
+    if shape == 'carp':
+        fins += '<path d="M19 63q-2 9 6 11m-5-12q5 9 10 7" fill="none" stroke="#95845f" stroke-width="1.4"/>'
     if shape in ('flat', 'sole'):
         fins = f'<path d="M32 40Q99 -4 176 42M33 74Q96 117 178 72" fill="none" stroke="{color}" stroke-width="8" opacity=".55"/>'
     eye_y = 49 if shape not in ('flat', 'sole', 'ray') else 48
@@ -74,7 +94,7 @@ def fish_art(species):
         eye += '<circle cx="36" cy="59" r="3.4" fill="#d8cfa5"/><circle cx="35" cy="59" r="2" fill="#173131"/>'
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="240" height="112" viewBox="0 0 240 112">
       <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#263d48"/>
-      <stop offset=".42" stop-color="{color}"/><stop offset=".72" stop-color="#bac9bd"/><stop offset="1" stop-color="#e6dfbf"/></linearGradient>
+      <stop offset=".42" stop-color="{color}"/><stop offset=".72" stop-color="#bac9bd"/><stop offset="1" stop-color="{belly_color}"/></linearGradient>
       <clipPath id="fish"><path d="{body}"/></clipPath></defs>{fins}
       <path d="{body}" fill="url(#body)" stroke="#536b69" stroke-width="1.2"/>
       <g clip-path="url(#fish)">{scales}{decorations}

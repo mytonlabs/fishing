@@ -111,6 +111,11 @@
     return state;
   }
 
+  function targetAt(lure, location) {
+    const target = location.lureTargets?.[lure.id] ?? lure.target;
+    return location.fishWeights[target] > 0 ? target : null;
+  }
+
   function drawFish(rod, lure, location) {
     const eligible = fish.filter(species => location.fishWeights[species.id] > 0 && species.minRod <= rod.tier && species.minLure <= lure.tier);
     const weights = eligible.map(species => {
@@ -120,7 +125,7 @@
       return (8 - rank) * matchesRod * location.fishWeights[species.id];
     });
     let total = weights.reduce((sum, weight) => sum + weight, 0);
-    const favorite = eligible.findIndex(species => species.id === lure.target);
+    const favorite = eligible.findIndex(species => species.id === targetAt(lure, location));
     if (favorite >= 0) {
       const bonus = Math.ceil(total * lure.attraction);
       total += bonus;
@@ -171,6 +176,10 @@
       if (state.phase !== 'ready' || !Object.hasOwn(locationsById, id)) return false;
       if (state.locationId !== id) transition({ locationId: id, result: null }, 'location', true);
       return true;
+    }
+
+    function getLureTarget(id = state.lureId) {
+      return Object.hasOwn(luresById, id) ? targetAt(luresById[id], locationsById[state.locationId]) : null;
     }
 
     function equip(kind, id) {
@@ -347,7 +356,7 @@
     }
 
     return {
-      action, purchase, equip, sell, sellGear, gearResaleValue, setReeling, isGearRevealed, setLocation,
+      action, purchase, equip, sell, sellGear, gearResaleValue, setReeling, isGearRevealed, setLocation, getLureTarget,
       getState: () => state,
       selectLure: id => equip('lure', id),
       subscribe(listener) {

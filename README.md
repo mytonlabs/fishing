@@ -1,12 +1,12 @@
 # Breakwater
 
-Breakwater is an offline browser fishing game set on a sunset pier. Open `index.html` (or `Breakwater.html`) in a browser to play. Turn on **Sound** for the electric-piano soundtrack and surf.
+Breakwater is an offline browser fishing game with coastal and freshwater locations. Open `index.html` (or `Breakwater.html`) in a browser to play. Turn on **Sound** for the electric-piano soundtrack and water ambience.
 
 [Play Breakwater](https://fishing.bonanza.dev/). GitHub Pages serves the game directly from `index.html`. Online progress is saved separately from the local HTML version.
 
 ## Play
 
-1. Choose **Cedar Point Pier** or **Gull Rock Cove**, then press **Space** to cast. The pier has 37 species and abundant shoals (2–14 seconds between cast and bite); the cove has 42 species and more scattered fish (4–22 seconds). Travel is available between casts and your chosen spot is saved.
+1. Choose a fishing spot, then press **Space** to cast. Travel is available between casts and your chosen spot is saved.
 2. Press **Space** again to hook it. Reel in short bursts with **Space**, and release when the fish turns or surges. Holding continuously can snap the line; waiting too long lets the fish escape. The on-screen button also supports casting, hooking, and holding to reel.
 3. Sell landed fish at the **Fishmonger** for **VicCoin**. The **Gear shop** stocks **14 rods and 21 lures** across five levels. A new game starts with a free **Basic Rod** and **Basic Lure**, with no coins. Upgrades cost 90–10,000 VicCoin; specialist lures favor particular species. Buy and equip stronger gear to reach rarer fish. Higher-level gear begins scrambled; buying a level reveals the next one. Rod and lure collections progress independently, and discoveries remain unlocked after selling gear or reloading.
 
@@ -16,7 +16,20 @@ On iPad and other touch screens, use the large **Cast / Hook / Hold to reel** bu
 
 In the **Gear shop**, owned rods and lures have a **Sell** button worth **50% of the current shop price** (free starter gear sells for 0). You must keep at least one rod and one lure. Selling equipped gear equips your best remaining item automatically. Sold gear stays sold after reloading.
 
-The catch log tracks personal bests for 56 saltwater species, including Atlantic salmon, tuna, swordfish, hammerhead sharks, rays, eels, flatfish, bream, and many more. Rarer fish sell for more. Each species has its own artwork, weight range, rarity, and gear requirements.
+The catch log tracks personal bests for **66 species: 56 saltwater fish and 10 freshwater fish**. Rarer fish sell for more. Each species has its own artwork, weight range, rarity, and gear requirements. The lakes contain freshwater fish only, including Arctic char, brown trout, perch, roach, rudd, bream, tench, carp, pike, and zander.
+
+## Fishing spots
+
+| Spot | Water | Species | Bite timing | Character |
+| --- | --- | --- | --- | --- |
+| Cedar Point Pier | Saltwater | 37 | 2–14 seconds | Sheltered sunset pier and abundant shoals |
+| Gull Rock Cove | Saltwater | 42 | 4–22 seconds | Quiet rocky coast and offshore visitors |
+| Lille Øyungen, Trøndelag | Freshwater | 2 | 2.5–13 seconds | Namdalseid forest lake in the wider Namsos–Sjøåsen–Åsnes area; plentiful røye and less common ørret |
+| Willowmere Lake | Freshwater | 8 | 3–18 seconds | Fictional willow-lined lake with small silver fish, carp, and pike |
+
+Lure preferences adapt to the selected water. For example, the Silver Spoon favors mackerel at the pier, brown trout at Lille Øyungen, and pike at Willowmere. Ambient fish and rare jumping fish also belong to the current location.
+
+The Norwegian scenery is an artistic interpretation. Its char/trout population is informed by [NVE's Årgårdsvassdraget report](https://publikasjoner.nve.no/vvv_rapport/2000/vvvrapport2000_22.pdf), which records plentiful char and fewer brown trout in Øyungen and Lille Øyungen. [Namdalseid Fjellstyre's fishing listing](https://www.inatur.no/fiske/50f59fdfe4b07f86c6025553) provides regional context. Weights, rarity, and bite timings are game balancing choices.
 
 Fish now swim in curved runs with body waves, moving tails, smooth turns, depth changes, shadows, and wakes. Small schooling fish also move beneath the pier's open water. Reduced-motion settings keep the scene still.
 
@@ -39,7 +52,7 @@ GitHub Pages publishes from the root of `main`. `CNAME` preserves `fishing.bonan
 | Source | Responsibility |
 | --- | --- |
 | `src/engine.js` | Species, rarity prices, bite timing, reel battles, inventory, and saves |
-| `src/fish.json` | All 56 sea fish, weight ranges, rarities, gear requirements, and artwork settings |
+| `src/fish.json` | All 66 sea and freshwater fish, weight ranges, rarities, gear requirements, and artwork settings |
 | `src/locations.json` | Fishing spots, local fish populations, bite frequency, and scene layout |
 | `src/gear.json` | Rods, lures, prices, stats, species preferences, and gear artwork settings |
 | `src/game.js`, `src/page.html`, `src/style.css` | Main screen, player input, and interface updates |

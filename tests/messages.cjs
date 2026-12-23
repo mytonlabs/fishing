@@ -24,14 +24,15 @@ const context = vm.createContext({
   getComputedStyle: () => ({ color: '#ffffff' }), Path2D: class {}, Element,
 });
 vm.runInContext(scripts[0], context);
-let state = context.window.PierFishing.createGame().getState(), listener;
-context.window.PierFishing.createGame = () => ({ getState: () => state, subscribe: fn => { listener = fn; } });
+const initialGame = context.window.PierFishing.createGame();
+let state = initialGame.getState(), listener;
+context.window.PierFishing.createGame = () => ({ getState: () => state, getLureTarget: initialGame.getLureTarget, subscribe: fn => { listener = fn; } });
 context.window.PierAudio = { cue() {} };
 context.window.PierMarket = { create: () => ({}) };
 context.window.PierScene = { create: () => ({ onEvent() {} }) };
 vm.runInContext(scripts[4], context);
-assert.equal(byId('log-count').textContent, '0 / 56 species caught');
-assert.equal(byId('log-progress').max, 56);
+assert.equal(byId('log-count').textContent, '0 / 66 species caught');
+assert.equal(byId('log-progress').max, 66);
 function land(fishId, weight, value) {
   const prior = state.stats.fish[fishId];
   const result = { type: 'catch', fishId, weight, value };
@@ -59,5 +60,9 @@ assert.equal(byId('catch-name').textContent, 'You caught an Atlantic Salmon');
 land('hammerhead-shark', 212.3, 1250);
 assert.equal(byId('catch-record').textContent, 'New record for a Great Hammerhead — weight 212.3 kg!');
 assert.ok(byId('catch-weight').textContent.includes('1,250 VicCoin'));
-assert.equal(byId('log-count').textContent, '3 / 56 species caught');
-console.log('PASS: catch name/weight/value, first records, improved records, ties, smaller catches, new species, and the 56-species catch log');
+land('arctic-char', .7, 25);
+assert.equal(byId('catch-name').textContent, 'You caught an Arctic Char');
+land('perch', 1.1, 30);
+assert.equal(byId('catch-name').textContent, 'You caught a European Perch');
+assert.equal(byId('log-count').textContent, '5 / 66 species caught');
+console.log('PASS: catch name/weight/value, first records, improved records, ties, smaller catches, freshwater species, and the 66-species catch log');

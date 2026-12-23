@@ -69,8 +69,9 @@ function setup({ seed = 1, saved, legacy } = {}) {
 const initial = setup();
 assert.equal(initial.api.rods.length, 14);
 assert.equal(initial.api.lures.length, 21);
-assert.equal(initial.api.fish.length, 56);
-assert.equal(new Set(initial.api.fish.map(species => species.id)).size, 56);
+assert.equal(initial.api.fish.length, 66);
+assert.equal(new Set(initial.api.fish.map(species => species.id)).size, 66);
+assert.equal(initial.api.fish.filter(species => species.waterType === 'freshwater').length, 10);
 for (const species of initial.api.fish) {
   assert.ok(species.minKg > 0 && species.maxKg > species.minKg);
   assert.ok(initial.api.rarities[species.rarity]);
@@ -97,7 +98,7 @@ for (const lure of initial.api.lures) {
 for (const species of initial.api.fish) assert.ok(art[species.id]);
 assert.equal(initial.game.purchase('rod', 'wooden-rod'), false);
 assert.equal(initial.game.equip('rod', 'leviathan-rod'), false);
-console.log('PASS: 56 sea fish, 14 rods, 21 lures, free basic loadout, embedded artwork, and purchase restrictions');
+console.log('PASS: 66 fish, 14 rods, 21 lures, free basic loadout, embedded artwork, and purchase restrictions');
 
 let shortest = Infinity, longest = 0;
 const smallBattles = [], largeBattles = [];
@@ -213,10 +214,10 @@ assert.equal(malformed.lureId, 'plain-hook');
 console.log('PASS: half-price gear sales, equipped-item replacement, last-item protection, no repeat sales, and sold gear stays sold after reload');
 
 const explorer = setup({ saved: { coins: 100000 } });
-assert.equal(explorer.api.locations.length, 2);
+assert.equal(explorer.api.locations.length, 4);
 assert.equal(Object.keys(explorer.api.locations[0].fishWeights).length, 37);
 assert.equal(Object.keys(explorer.api.locations[1].fishWeights).length, 42);
-assert.equal(new Set(explorer.api.locations.flatMap(place => Object.keys(place.fishWeights))).size, 56);
+assert.equal(new Set(explorer.api.locations.flatMap(place => Object.keys(place.fishWeights))).size, 66);
 assert.equal(explorer.game.isGearRevealed('rod', 'leviathan-rod'), false);
 assert.equal(explorer.game.purchase('rod', 'leviathan-rod'), false, 'Coins alone cannot bypass discovery');
 assert.ok(explorer.game.purchase('rod', 'wooden-rod'));
@@ -241,3 +242,46 @@ explorer.game.action();
 assert.ok(explorer.game.getState().waitMs >= 4000 && explorer.game.getState().waitMs <= 22000);
 assert.equal(explorer.game.setLocation('cedar-pier'), false, 'Cannot travel during a cast');
 console.log('PASS: distinct fish populations, spot persistence, travel guards, gradual gear discovery, permanent unlocks, and lower top prices');
+
+const speciesById = Object.fromEntries(initial.api.fish.map(species => [species.id, species]));
+for (const place of initial.api.locations) {
+  for (const id of [...Object.keys(place.fishWeights), ...place.ambientFish, ...place.jumpFish, ...Object.values(place.lureTargets ?? {})]) {
+    assert.ok(speciesById[id], `Unknown species ${id} at ${place.name}`);
+    assert.ok(place.fishWeights[id] > 0, `Ambient/jumping/target fish must belong to ${place.name}`);
+    assert.equal(speciesById[id].waterType, place.waterType, `Keep sea and freshwater fish separate at ${place.name}`);
+  }
+  assert.ok(Object.keys(place.fishWeights).some(id => speciesById[id].minRod === 1 && speciesById[id].minLure === 1), 'Every spot must work with starter gear');
+}
+for (const locationId of ['lille-oyungen', 'willowmere-lake']) {
+  const place = initial.api.locations.find(candidate => candidate.id === locationId);
+  assert.equal(place.waterType, 'freshwater');
+  assert.equal(Object.keys(place.fishWeights).length, locationId === 'lille-oyungen' ? 2 : 8);
+  const seen = new Set();
+  for (let seed = 1; seed <= 80; seed++) {
+    const lake = setup({ seed: seed * 617, saved: {
+      locationId, rodId: 'leviathan-rod', lureId: 'prism-jig', ownedRods: ['leviathan-rod'], ownedLures: ['prism-jig'],
+    } });
+    lake.hook();
+    assert.equal(lake.game.setLocation('cedar-pier'), false);
+    const result = lake.battle();
+    assert.equal(result.type, 'catch');
+    assert.ok(place.fishWeights[result.fishId] > 0);
+    assert.equal(speciesById[result.fishId].waterType, 'freshwater');
+    seen.add(result.fishId);
+    const reloadedLake = lake.api.createGame().getState();
+    assert.equal(reloadedLake.locationId, locationId);
+    assert.equal(reloadedLake.stats.fish[result.fishId].count, 1);
+    assert.equal(reloadedLake.inventory[0].fishId, result.fishId);
+  }
+  assert.equal(seen.size, Object.keys(place.fishWeights).length, `All species must be catchable at ${place.name}`);
+}
+const lakeLures = setup();
+lakeLures.game.setLocation('lille-oyungen');
+assert.equal(lakeLures.game.getLureTarget('silver-spoon'), 'brown-trout');
+assert.equal(lakeLures.game.getLureTarget('copper-spinner'), 'arctic-char');
+assert.equal(lakeLures.game.getLureTarget('prism-jig'), null, 'No marlin preference in a lake');
+lakeLures.game.setLocation('willowmere-lake');
+assert.equal(lakeLures.game.getLureTarget('blue-minnow'), 'northern-pike');
+lakeLures.game.setLocation('cedar-pier');
+assert.equal(lakeLures.game.getLureTarget('silver-spoon'), 'mackerel');
+console.log('PASS: freshwater populations and all ten new species, 160 lake battles, starter access, lake saves, local lure preferences, and no sea fish in lakes');

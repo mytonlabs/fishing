@@ -8,7 +8,8 @@
     "minRod": 1,
     "minLure": 1,
     "art": "mackerel",
-    "color": "#3e5a56"
+    "color": "#3e5a56",
+    "waterType": "saltwater"
   },
   {
     "id": "cod",
@@ -19,7 +20,8 @@
     "minRod": 2,
     "minLure": 1,
     "art": "cod",
-    "color": "#695440"
+    "color": "#695440",
+    "waterType": "saltwater"
   },
   {
     "id": "tuna",
@@ -30,7 +32,8 @@
     "minRod": 3,
     "minLure": 3,
     "art": "tuna",
-    "color": "#354c66"
+    "color": "#354c66",
+    "waterType": "saltwater"
   },
   {
     "id": "swordfish",
@@ -41,7 +44,8 @@
     "minRod": 4,
     "minLure": 4,
     "art": "swordfish",
-    "color": "#494c66"
+    "color": "#494c66",
+    "waterType": "saltwater"
   },
   {
     "id": "salmon",
@@ -52,7 +56,8 @@
     "minRod": 3,
     "minLure": 2,
     "art": "salmon",
-    "color": "#526e66"
+    "color": "#526e66",
+    "waterType": "saltwater"
   },
   {
     "id": "sea-bass",
@@ -63,7 +68,8 @@
     "minRod": 2,
     "minLure": 2,
     "art": "sea-bass",
-    "color": "#45655f"
+    "color": "#45655f",
+    "waterType": "saltwater"
   },
   {
     "id": "sardine",
@@ -74,7 +80,8 @@
     "minRod": 1,
     "minLure": 1,
     "art": "sardine",
-    "color": "#456466"
+    "color": "#456466",
+    "waterType": "saltwater"
   },
   {
     "id": "herring",
@@ -85,7 +92,8 @@
     "minRod": 1,
     "minLure": 1,
     "art": "herring",
-    "color": "#416463"
+    "color": "#416463",
+    "waterType": "saltwater"
   },
   {
     "id": "snapper",
@@ -96,7 +104,8 @@
     "minRod": 3,
     "minLure": 2,
     "art": "snapper",
-    "color": "#764d46"
+    "color": "#764d46",
+    "waterType": "saltwater"
   },
   {
     "id": "halibut",
@@ -107,7 +116,8 @@
     "minRod": 3,
     "minLure": 3,
     "art": "halibut",
-    "color": "#655d45"
+    "color": "#655d45",
+    "waterType": "saltwater"
   },
   {
     "id": "mahi-mahi",
@@ -118,7 +128,8 @@
     "minRod": 4,
     "minLure": 3,
     "art": "mahi-mahi",
-    "color": "#647447"
+    "color": "#647447",
+    "waterType": "saltwater"
   },
   {
     "id": "barracuda",
@@ -129,7 +140,8 @@
     "minRod": 4,
     "minLure": 3,
     "art": "barracuda",
-    "color": "#4c6263"
+    "color": "#4c6263",
+    "waterType": "saltwater"
   },
   {
     "id": "wahoo",
@@ -140,7 +152,8 @@
     "minRod": 4,
     "minLure": 4,
     "art": "wahoo",
-    "color": "#435d82"
+    "color": "#435d82",
+    "waterType": "saltwater"
   },
   {
     "id": "marlin",
@@ -151,7 +164,8 @@
     "minRod": 5,
     "minLure": 5,
     "art": "marlin",
-    "color": "#374f7e"
+    "color": "#374f7e",
+    "waterType": "saltwater"
   },
   {
     "id": "blue-shark",
@@ -162,7 +176,8 @@
     "minRod": 5,
     "minLure": 5,
     "art": "blue-shark",
-    "color": "#3f5e74"
+    "color": "#3f5e74",
+    "waterType": "saltwater"
   },
   {
     "id": "grouper",
@@ -173,7 +188,8 @@
     "minRod": 5,
     "minLure": 4,
     "art": "grouper",
-    "color": "#62593e"
+    "color": "#62593e",
+    "waterType": "saltwater"
   },
   {
     "id": "pollock",
@@ -185,7 +201,8 @@
     "minLure": 1,
     "color": "#6c8071",
     "shape": "streamlined",
-    "pattern": "mottled"
+    "pattern": "mottled",
+    "waterType": "saltwater"
   },
   {
     "id": "haddock",
@@ -197,7 +214,8 @@
     "minLure": 1,
     "color": "#8c91a1",
     "shape": "streamlined",
-    "pattern": "spot"
+    "pattern": "spot",
+    "waterType": "saltwater"
   },
   {
     "id": "whiting",
@@ -209,7 +227,8 @@
     "minLure": 1,
     "color": "#b3aa88",
     "shape": "slim",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "hake",
@@ -221,7 +240,8 @@
     "minLure": 2,
     "color": "#8b9fa4",
     "shape": "slim",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "ling",
@@ -233,7 +253,8 @@
     "minLure": 2,
     "color": "#918264",
     "shape": "eel",
-    "pattern": "mottled"
+    "pattern": "mottled",
+    "waterType": "saltwater"
   },
   {
     "id": "coley",
@@ -245,7 +266,8 @@
     "minLure": 1,
     "color": "#536b6d",
     "shape": "streamlined",
-    "pattern": "stripe"
+    "pattern": "stripe",
+    "waterType": "saltwater"
   },
   {
     "id": "pouting",
@@ -257,7 +279,8 @@
     "minLure": 1,
     "color": "#b19576",
     "shape": "round",
-    "pattern": "bands"
+    "pattern": "bands",
+    "waterType": "saltwater"
   },
   {
     "id": "garfish",
@@ -269,7 +292,8 @@
     "minLure": 2,
     "color": "#68a79c",
     "shape": "needle",
-    "pattern": "stripe"
+    "pattern": "stripe",
+    "waterType": "saltwater"
   },
   {
     "id": "sprat",
@@ -281,7 +305,8 @@
     "minLure": 1,
     "color": "#91b2b0",
     "shape": "slim",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "anchovy",
@@ -293,7 +318,8 @@
     "minLure": 1,
     "color": "#829fac",
     "shape": "slim",
-    "pattern": "stripe"
+    "pattern": "stripe",
+    "waterType": "saltwater"
   },
   {
     "id": "pilchard",
@@ -305,7 +331,8 @@
     "minLure": 1,
     "color": "#7ca1ac",
     "shape": "streamlined",
-    "pattern": "spots"
+    "pattern": "spots",
+    "waterType": "saltwater"
   },
   {
     "id": "horse-mackerel",
@@ -317,7 +344,8 @@
     "minLure": 1,
     "color": "#7b9a8b",
     "shape": "streamlined",
-    "pattern": "stripe"
+    "pattern": "stripe",
+    "waterType": "saltwater"
   },
   {
     "id": "bluefish",
@@ -329,7 +357,8 @@
     "minLure": 2,
     "color": "#64949f",
     "shape": "streamlined",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "bonito",
@@ -341,7 +370,8 @@
     "minLure": 3,
     "color": "#567f99",
     "shape": "tuna",
-    "pattern": "diagonal"
+    "pattern": "diagonal",
+    "waterType": "saltwater"
   },
   {
     "id": "albacore",
@@ -353,7 +383,8 @@
     "minLure": 3,
     "color": "#637792",
     "shape": "tuna",
-    "pattern": "stripe"
+    "pattern": "stripe",
+    "waterType": "saltwater"
   },
   {
     "id": "yellowfin-tuna",
@@ -365,7 +396,8 @@
     "minLure": 5,
     "color": "#659898",
     "shape": "tuna",
-    "pattern": "gold"
+    "pattern": "gold",
+    "waterType": "saltwater"
   },
   {
     "id": "skipjack-tuna",
@@ -377,7 +409,8 @@
     "minLure": 3,
     "color": "#718995",
     "shape": "tuna",
-    "pattern": "stripes"
+    "pattern": "stripes",
+    "waterType": "saltwater"
   },
   {
     "id": "king-mackerel",
@@ -389,7 +422,8 @@
     "minLure": 3,
     "color": "#7a9b96",
     "shape": "slim",
-    "pattern": "spots"
+    "pattern": "spots",
+    "waterType": "saltwater"
   },
   {
     "id": "spanish-mackerel",
@@ -401,7 +435,8 @@
     "minLure": 2,
     "color": "#97b193",
     "shape": "slim",
-    "pattern": "gold-spots"
+    "pattern": "gold-spots",
+    "waterType": "saltwater"
   },
   {
     "id": "amberjack",
@@ -413,7 +448,8 @@
     "minLure": 3,
     "color": "#8b9a76",
     "shape": "tuna",
-    "pattern": "gold"
+    "pattern": "gold",
+    "waterType": "saltwater"
   },
   {
     "id": "cobia",
@@ -425,7 +461,8 @@
     "minLure": 4,
     "color": "#6d7966",
     "shape": "slim",
-    "pattern": "stripe"
+    "pattern": "stripe",
+    "waterType": "saltwater"
   },
   {
     "id": "roosterfish",
@@ -437,7 +474,8 @@
     "minLure": 4,
     "color": "#839c9a",
     "shape": "rooster",
-    "pattern": "diagonal"
+    "pattern": "diagonal",
+    "waterType": "saltwater"
   },
   {
     "id": "red-drum",
@@ -449,7 +487,8 @@
     "minLure": 2,
     "color": "#ae8c6b",
     "shape": "round",
-    "pattern": "tail-spot"
+    "pattern": "tail-spot",
+    "waterType": "saltwater"
   },
   {
     "id": "black-drum",
@@ -461,7 +500,8 @@
     "minLure": 2,
     "color": "#777c80",
     "shape": "round",
-    "pattern": "bands"
+    "pattern": "bands",
+    "waterType": "saltwater"
   },
   {
     "id": "sheepshead",
@@ -473,7 +513,8 @@
     "minLure": 2,
     "color": "#a4aaa6",
     "shape": "round",
-    "pattern": "bands"
+    "pattern": "bands",
+    "waterType": "saltwater"
   },
   {
     "id": "striped-bass",
@@ -485,7 +526,8 @@
     "minLure": 3,
     "color": "#83958d",
     "shape": "streamlined",
-    "pattern": "stripes"
+    "pattern": "stripes",
+    "waterType": "saltwater"
   },
   {
     "id": "red-mullet",
@@ -497,7 +539,8 @@
     "minLure": 2,
     "color": "#ce8d83",
     "shape": "round",
-    "pattern": "gold"
+    "pattern": "gold",
+    "waterType": "saltwater"
   },
   {
     "id": "black-bream",
@@ -509,7 +552,8 @@
     "minLure": 2,
     "color": "#7b8d8d",
     "shape": "round",
-    "pattern": "stripes"
+    "pattern": "stripes",
+    "waterType": "saltwater"
   },
   {
     "id": "gilthead-bream",
@@ -521,7 +565,8 @@
     "minLure": 2,
     "color": "#a8aa8f",
     "shape": "round",
-    "pattern": "gold"
+    "pattern": "gold",
+    "waterType": "saltwater"
   },
   {
     "id": "flounder",
@@ -533,7 +578,8 @@
     "minLure": 1,
     "color": "#9b9471",
     "shape": "flat",
-    "pattern": "mottled"
+    "pattern": "mottled",
+    "waterType": "saltwater"
   },
   {
     "id": "plaice",
@@ -545,7 +591,8 @@
     "minLure": 2,
     "color": "#9d9479",
     "shape": "flat",
-    "pattern": "orange-spots"
+    "pattern": "orange-spots",
+    "waterType": "saltwater"
   },
   {
     "id": "dover-sole",
@@ -557,7 +604,8 @@
     "minLure": 2,
     "color": "#a28e73",
     "shape": "sole",
-    "pattern": "mottled"
+    "pattern": "mottled",
+    "waterType": "saltwater"
   },
   {
     "id": "turbot",
@@ -569,7 +617,8 @@
     "minLure": 3,
     "color": "#8d927b",
     "shape": "flat",
-    "pattern": "spots"
+    "pattern": "spots",
+    "waterType": "saltwater"
   },
   {
     "id": "brill",
@@ -581,7 +630,8 @@
     "minLure": 2,
     "color": "#a69b7c",
     "shape": "flat",
-    "pattern": "mottled"
+    "pattern": "mottled",
+    "waterType": "saltwater"
   },
   {
     "id": "conger-eel",
@@ -593,7 +643,8 @@
     "minLure": 4,
     "color": "#7b8582",
     "shape": "eel",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "moray-eel",
@@ -605,7 +656,8 @@
     "minLure": 4,
     "color": "#99945d",
     "shape": "eel",
-    "pattern": "spots"
+    "pattern": "spots",
+    "waterType": "saltwater"
   },
   {
     "id": "stingray",
@@ -617,7 +669,8 @@
     "minLure": 4,
     "color": "#9d9683",
     "shape": "ray",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "skate",
@@ -629,7 +682,8 @@
     "minLure": 4,
     "color": "#8a8e85",
     "shape": "ray",
-    "pattern": "spots"
+    "pattern": "spots",
+    "waterType": "saltwater"
   },
   {
     "id": "thresher-shark",
@@ -641,7 +695,8 @@
     "minLure": 5,
     "color": "#7d94a6",
     "shape": "thresher",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
   },
   {
     "id": "hammerhead-shark",
@@ -653,6 +708,151 @@
     "minLure": 5,
     "color": "#899f9c",
     "shape": "hammerhead",
-    "pattern": "plain"
+    "pattern": "plain",
+    "waterType": "saltwater"
+  },
+  {
+    "id": "arctic-char",
+    "name": "Arctic Char",
+    "localName": "Røye",
+    "minKg": 0.1,
+    "maxKg": 2.8,
+    "rarity": "common",
+    "minRod": 1,
+    "minLure": 1,
+    "color": "#6c9392",
+    "bellyColor": "#e4aa79",
+    "shape": "trout",
+    "pattern": "pale-spots",
+    "finColor": "#b87f64",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "brown-trout",
+    "name": "Brown Trout",
+    "localName": "Ørret",
+    "minKg": 0.2,
+    "maxKg": 6.5,
+    "rarity": "uncommon",
+    "minRod": 2,
+    "minLure": 1,
+    "color": "#a69c67",
+    "bellyColor": "#e2c890",
+    "shape": "trout",
+    "pattern": "trout-spots",
+    "finColor": "#ae9462",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "perch",
+    "name": "European Perch",
+    "minKg": 0.1,
+    "maxKg": 2.5,
+    "rarity": "common",
+    "minRod": 1,
+    "minLure": 1,
+    "color": "#8c9f67",
+    "shape": "perch",
+    "pattern": "bands",
+    "finColor": "#cd8053",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "roach",
+    "name": "Roach",
+    "minKg": 0.1,
+    "maxKg": 1.8,
+    "rarity": "common",
+    "minRod": 1,
+    "minLure": 1,
+    "color": "#a8b8af",
+    "shape": "streamlined",
+    "pattern": "plain",
+    "finColor": "#cc7d66",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "rudd",
+    "name": "Rudd",
+    "minKg": 0.1,
+    "maxKg": 1.6,
+    "rarity": "common",
+    "minRod": 1,
+    "minLure": 1,
+    "color": "#b7ad72",
+    "shape": "round",
+    "pattern": "gold",
+    "finColor": "#ce7850",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "common-bream",
+    "name": "Common Bream",
+    "minKg": 0.3,
+    "maxKg": 6,
+    "rarity": "uncommon",
+    "minRod": 2,
+    "minLure": 1,
+    "color": "#aa9a73",
+    "shape": "bream",
+    "pattern": "plain",
+    "finColor": "#7e7866",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "tench",
+    "name": "Tench",
+    "minKg": 0.4,
+    "maxKg": 5,
+    "rarity": "rare",
+    "minRod": 3,
+    "minLure": 2,
+    "color": "#748751",
+    "shape": "round",
+    "pattern": "plain",
+    "finColor": "#716a41",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "common-carp",
+    "name": "Common Carp",
+    "minKg": 1,
+    "maxKg": 20,
+    "rarity": "epic",
+    "minRod": 4,
+    "minLure": 3,
+    "color": "#a68e5c",
+    "shape": "carp",
+    "pattern": "large-scales",
+    "finColor": "#967950",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "northern-pike",
+    "name": "Northern Pike",
+    "minKg": 1,
+    "maxKg": 18,
+    "rarity": "epic",
+    "minRod": 4,
+    "minLure": 3,
+    "color": "#81966d",
+    "shape": "pike",
+    "pattern": "gold-spots",
+    "finColor": "#a08f59",
+    "waterType": "freshwater"
+  },
+  {
+    "id": "zander",
+    "name": "Zander",
+    "minKg": 0.8,
+    "maxKg": 10,
+    "rarity": "rare",
+    "minRod": 3,
+    "minLure": 2,
+    "color": "#8b9f8a",
+    "shape": "perch",
+    "pattern": "bands",
+    "finColor": "#9fa17d",
+    "waterType": "freshwater"
   }
 ]

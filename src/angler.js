@@ -141,7 +141,7 @@
         const x = width * (.065 + ((i * 13) % 37) / 68);
         const y = height * (.55 + ((i * 17) % 31) / 83);
         const light = Math.max(0, Math.sin(now / (1300 + i * 173) + i * 2.1));
-        ctx.fillStyle = `rgba(${currentPlace().id === 'gull-cove' ? '195, 233, 240' : '255, 202, 130'}, ${light ** 4 * .2})`;
+        ctx.fillStyle = `rgba(${currentPlace().glintColor || '255, 202, 130'}, ${light ** 4 * .2})`;
         ctx.fillRect(x, y, 4 + light * (7 + i % 4), 1.15);
       }
     }
@@ -486,7 +486,8 @@
       if (still) { jump = undefined; nextJumpAt = Math.max(nextJumpAt, now + 120000); return; }
       if (!jump && now >= nextJumpAt) {
         if (state.phase !== 'ready' && state.phase !== 'waiting') { nextJumpAt = now + 20000; return; }
-        const candidates = ['salmon', 'mackerel', 'garfish', 'mahi-mahi', 'sea-bass'].filter(id => currentPlace().fishWeights[id] > 0);
+        const candidates = (currentPlace().jumpFish || ['salmon', 'mackerel', 'garfish', 'mahi-mahi', 'sea-bass']).filter(id => currentPlace().fishWeights[id] > 0);
+        if (!candidates.length) { nextJumpAt = now + jumpDelay(); return; }
         jump = { started: now, x: width * (.14 + Math.random() * .23), y: height * .67,
           distance: width * .12, fishId: candidates[Math.floor(Math.random() * candidates.length)], size: clamp(width * .065, 27, 62) };
         nextJumpAt = now + jumpDelay();

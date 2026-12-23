@@ -61,7 +61,15 @@
       "brill": 1,
       "conger-eel": 1,
       "skate": 1
-    }
+    },
+    "waterType": "saltwater",
+    "jumpFish": [
+      "salmon",
+      "mackerel",
+      "garfish",
+      "sea-bass"
+    ],
+    "glintColor": "255, 202, 130"
   },
   {
     "id": "gull-cove",
@@ -130,6 +138,112 @@
       "skate": 1,
       "thresher-shark": 1.5,
       "hammerhead-shark": 1.5
+    },
+    "waterType": "saltwater",
+    "jumpFish": [
+      "salmon",
+      "mackerel",
+      "garfish",
+      "mahi-mahi",
+      "sea-bass"
+    ],
+    "glintColor": "195, 233, 240"
+  },
+  {
+    "id": "lille-oyungen",
+    "name": "Lille Øyungen, Trøndelag",
+    "description": "A Namdalseid forest lake in the Namsos–Sjøåsen–Åsnes area. Røye shoals and elusive ørret.",
+    "abundance": "Char shoals",
+    "timeLabel": "Nordic summer morning",
+    "waterType": "freshwater",
+    "scene": "lille-oyungen.jpg",
+    "sceneAlt": "A timber fishing platform beside a misty Norwegian freshwater lake with spruce, pine, birch, and low wooded hills",
+    "minWaitMs": 2500,
+    "maxWaitMs": 13000,
+    "ambientCount": 4,
+    "ambientFish": [
+      "arctic-char",
+      "arctic-char",
+      "brown-trout"
+    ],
+    "anchor": {
+      "x": 0.805,
+      "y": 0.639
+    },
+    "landing": {
+      "x": 0.42,
+      "y": 0.72
+    },
+    "fishWeights": {
+      "arctic-char": 8,
+      "brown-trout": 1
+    },
+    "jumpFish": [
+      "brown-trout",
+      "arctic-char"
+    ],
+    "glintColor": "213, 234, 221",
+    "lureTargets": {
+      "sandworm": "arctic-char",
+      "copper-spinner": "arctic-char",
+      "silver-spoon": "brown-trout",
+      "blue-minnow": "brown-trout",
+      "pink-krill": "arctic-char",
+      "deep-glow": "arctic-char"
+    }
+  },
+  {
+    "id": "willowmere-lake",
+    "name": "Willowmere Lake",
+    "description": "A fictional reed-lined freshwater lake, from small silver fish to powerful carp and pike.",
+    "abundance": "Mixed shoals",
+    "timeLabel": "Late afternoon",
+    "waterType": "freshwater",
+    "scene": "willowmere-lake.jpg",
+    "sceneAlt": "A wooden fishing landing beside a calm freshwater lake with willow trees, reeds, and water lilies in warm afternoon light",
+    "minWaitMs": 3000,
+    "maxWaitMs": 18000,
+    "ambientCount": 3,
+    "ambientFish": [
+      "roach",
+      "rudd",
+      "perch"
+    ],
+    "anchor": {
+      "x": 0.805,
+      "y": 0.639
+    },
+    "landing": {
+      "x": 0.42,
+      "y": 0.72
+    },
+    "fishWeights": {
+      "perch": 2,
+      "roach": 3,
+      "rudd": 2,
+      "common-bream": 1.5,
+      "tench": 1,
+      "common-carp": 0.8,
+      "northern-pike": 0.8,
+      "zander": 1
+    },
+    "jumpFish": [
+      "common-carp",
+      "perch",
+      "northern-pike"
+    ],
+    "glintColor": "250, 224, 163",
+    "lureTargets": {
+      "sandworm": "roach",
+      "copper-spinner": "perch",
+      "silver-spoon": "northern-pike",
+      "shrimp-jig": "common-bream",
+      "sand-eel": "zander",
+      "blue-minnow": "northern-pike",
+      "pink-krill": "rudd",
+      "reef-crab": "common-carp",
+      "flatfish-jig": "common-bream",
+      "storm-popper": "northern-pike"
     }
   }
 ]

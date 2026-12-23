@@ -92,7 +92,7 @@
       scene.dataset.location = place.id;
       byId('location-name').textContent = place.name;
       byId('location-time').textContent = place.timeLabel;
-      byId('location-detail').textContent = `${place.description} ${Object.keys(place.fishWeights).length} species · ${place.abundance} · Bites in ${place.minWaitMs / 1000}–${place.maxWaitMs / 1000}s`;
+      byId('location-detail').textContent = `${place.waterType === 'freshwater' ? 'Freshwater' : 'Saltwater'} · ${place.description} ${Object.keys(place.fishWeights).length} species · ${place.abundance} · Bites in ${place.minWaitMs / 1000}–${place.maxWaitMs / 1000}s`;
     }
   }
 
@@ -133,7 +133,8 @@
       byId(`${kind}-info`).textContent = `Level ${item.tier} · ${extra}`;
     };
     put('rod', rod, rod.tier === 1 ? 'Starter rod' : `+${Math.round((rod.control - 1) * 100)}% control`);
-    put('lure', lure, lure.target ? `Favors ${fishById[lure.target].name.toLowerCase()}` : 'Starter lure');
+    const target = game.getLureTarget(lure.id);
+    put('lure', lure, target ? `Favors ${fishById[target].name.toLowerCase()}` : lure.tier === 1 ? 'Starter lure' : 'All-round lure here');
   }
 
   function updateCrate(inventory) {
@@ -170,7 +171,7 @@
       return;
     }
     const ready = phase === 'ready';
-    const gearChanged = !previousState || event === 'rod' || event === 'lure' || event === 'gear-sale';
+    const gearChanged = !previousState || event === 'rod' || event === 'lure' || event === 'gear-sale' || event === 'location';
     if (gearChanged) updateGear(state);
     if (gearChanged || event === 'catch' || event === 'location') updateLog(state);
     if (!previousState || event === 'catch' || event === 'sell') updateCrate(state.inventory);
@@ -211,7 +212,7 @@
     } else if (event === 'catch') {
       const species = fishById[result.fishId];
       const prior = previousState.stats.fish[species.id];
-      const article = /^[aeiou]/i.test(species.name) ? 'an' : 'a';
+      const article = /^[aeiou]/i.test(species.name) && !/^european/i.test(species.name) ? 'an' : 'a';
       const newRecord = result.weight > prior.best;
       const recordMessage = newRecord ? `New record for ${article} ${species.name} — weight ${weightText(result.weight)}!` : '';
       title = `You caught ${article} ${species.name}`;

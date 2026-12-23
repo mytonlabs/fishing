@@ -93,7 +93,7 @@
         const afford = state.coins >= item.price;
         const label = isEquipped ? 'Equipped' : isOwned ? 'Equip' : afford ? `Buy · ${cost}` : cost;
         const extra = !isOwned && !afford ? ` · ${coins(item.price - state.coins)} short` : '';
-        const favorite = category === 'lure' && fishById[item.target];
+        const favorite = category === 'lure' && fishById[game.getLureTarget(item.id)];
         const context = favorite ? ` · Favors ${favorite.name.toLowerCase()}` : '';
         const rodStats = category === 'rod'
           ? `<p class="pier-market-stats">Power ×${item.power.toFixed(2)} · Control ×${item.control.toFixed(2)}</p>` : '';
