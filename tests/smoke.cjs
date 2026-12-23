@@ -4,7 +4,8 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'Breakwater.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+assert.equal(html, fs.readFileSync(path.join(root, 'Breakwater.html'), 'utf8'), 'The Pages homepage and offline game must stay identical');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
 assert.equal(scripts.length, 5);
 for (const script of scripts) new vm.Script(script);

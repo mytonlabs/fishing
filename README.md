@@ -1,8 +1,8 @@
 # Breakwater
 
-Breakwater is an offline browser fishing game set on a sunset pier. Open `Breakwater.html` in a browser to play. Turn on **Sound** for the electric-piano soundtrack and surf.
+Breakwater is an offline browser fishing game set on a sunset pier. Open `index.html` (or `Breakwater.html`) in a browser to play. Turn on **Sound** for the electric-piano soundtrack and surf.
 
-[Play the hosted version](https://breakwater-pier-fishing-hakon.hb-18a6.chatgpt.site). This link is private to the owner's account. Online progress is saved separately from the local HTML version.
+[Play Breakwater](https://fishing.bonanza.dev/). GitHub Pages serves the game directly from `index.html`. Online progress is saved separately from the local HTML version.
 
 ## Play
 
@@ -26,7 +26,9 @@ python3 build.py
 
 On Windows, use `python build.py` or `py build.py` with Python installed. The build uses only Python's standard library. Node.js is needed only for the checks below.
 
-The build regenerates `Breakwater.html` with the scripts, styles, and artwork embedded. Open the regenerated file or reload its browser tab to verify changes.
+The build regenerates `index.html` and the identical offline copy `Breakwater.html`, with scripts, styles, and artwork embedded. Open either file or reload its browser tab to verify changes. Commit both files after source changes so GitHub Pages stays current.
+
+GitHub Pages publishes from the root of `main`. `CNAME` preserves `fishing.bonanza.dev`, and `.nojekyll` serves the generated game as a static page.
 
 | Source | Responsibility |
 | --- | --- |

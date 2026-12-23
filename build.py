@@ -127,4 +127,6 @@ page = page.replace('/*__ART__*/ {}', json.dumps(art)).replace('/*__ANGLER_ART__
 page = page.replace('__SCENE__', data_url('pier-v2.jpg', 'image/jpeg'))
 page = page.replace('__FISH_MACKEREL__', art['mackerel'][0])
 
-(project / 'Breakwater.html').write_bytes(page.encode('utf-8'))
+game_bytes = page.encode('utf-8')
+for filename in ('index.html', 'Breakwater.html'):
+    (project / filename).write_bytes(game_bytes)
