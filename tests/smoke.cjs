@@ -161,3 +161,40 @@ assert.equal(oldSave.ownedLures.length, 7); assert.equal(oldSave.stats.fish.tuna
 const legacy = setup({ legacy: { stats: { fish: { cod: { count: 2, best: 8 } } } } }).game.getState();
 assert.equal(legacy.stats.fish.cod.count, 2);
 console.log('PASS: buy/equip/sell/reload, existing gear and coin preservation, and legacy catch log migration');
+
+assert.equal(initial.game.sellGear('rod', 'worn-rod'), null, 'Keep the last rod');
+assert.equal(initial.game.sellGear('lure', 'plain-hook'), null, 'Keep the last lure');
+const reselling = setup({ saved: {
+  coins: 1000, rodId: 'wooden-rod', lureId: 'silver-spoon',
+  ownedRods: ['worn-rod', 'wooden-rod', 'fiberglass-rod'],
+  ownedLures: ['plain-hook', 'silver-spoon'],
+} });
+assert.equal(reselling.game.gearResaleValue('rod', 'wooden-rod'), 180);
+assert.equal(reselling.game.sellGear('unknown', 'wooden-rod'), null);
+assert.equal(reselling.game.sellGear('rod', 'leviathan-rod'), null);
+const rodSale = reselling.game.sellGear('rod', 'wooden-rod');
+assert.equal(rodSale.value, 180);
+assert.equal(rodSale.replacementId, 'fiberglass-rod');
+assert.equal(reselling.game.getState().coins, 1180);
+assert.equal(reselling.game.sellGear('rod', 'wooden-rod'), null, 'Cannot sell the same item twice');
+assert.equal(reselling.game.sellGear('rod', 'worn-rod').value, 0);
+let reloadedGear = reselling.api.createGame().getState();
+assert.equal(reloadedGear.ownedRods.length, 1);
+assert.equal(reloadedGear.ownedRods[0], 'fiberglass-rod');
+assert.equal(reloadedGear.rodId, 'fiberglass-rod');
+assert.equal(reselling.game.sellGear('rod', 'fiberglass-rod'), null);
+assert.equal(reselling.game.sellGear('lure', 'plain-hook').value, 0);
+reloadedGear = reselling.api.createGame().getState();
+assert.equal(reloadedGear.ownedLures.length, 1);
+assert.equal(reloadedGear.ownedLures[0], 'silver-spoon');
+assert.equal(reselling.game.sellGear('lure', 'silver-spoon'), null);
+assert.ok(reselling.game.purchase('rod', 'wooden-rod'));
+assert.equal(reselling.game.sellGear('rod', 'wooden-rod').value, 180);
+assert.equal(reselling.game.getState().coins, 1000, 'Buying and selling back loses half the purchase price');
+reselling.hook();
+assert.equal(reselling.game.sellGear('rod', 'fiberglass-rod'), null, 'No gear sales while fishing');
+assert.equal(reselling.game.purchase('rod', 'wooden-rod'), false, 'No purchases while fishing');
+const malformed = setup({ saved: { ownedRods: ['missing'], ownedLures: [] } }).game.getState();
+assert.equal(malformed.rodId, 'worn-rod');
+assert.equal(malformed.lureId, 'plain-hook');
+console.log('PASS: half-price gear sales, equipped-item replacement, last-item protection, no repeat sales, and sold gear stays sold after reload');

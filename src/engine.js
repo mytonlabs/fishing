@@ -96,8 +96,8 @@
       const owned = Array.isArray(saved?.[ownedKey])
         ? saved[ownedKey].filter(id => typeof id === 'string' && Object.hasOwn(items, id))
         : [];
-      state[ownedKey] = [...new Set([starter, ...owned])];
-      state[equippedKey] = owned.includes(saved?.[equippedKey]) ? saved[equippedKey] : starter;
+      state[ownedKey] = [...new Set(owned.length ? owned : [starter])];
+      state[equippedKey] = state[ownedKey].includes(saved?.[equippedKey]) ? saved[equippedKey] : state[ownedKey][0];
     }
     return state;
   }
@@ -143,7 +143,7 @@
     function purchase(kind, id) {
       const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
       const item = category && Object.hasOwn(category.catalog, id) ? category.catalog[id] : null;
-      if (!item || state[category.ownedKey].includes(id) || state.coins < item.price) return false;
+      if (!item || state.phase !== 'ready' || state[category.ownedKey].includes(id) || state.coins < item.price) return false;
       transition({
         coins: state.coins - item.price,
         [category.ownedKey]: [...state[category.ownedKey], id],
@@ -158,6 +158,32 @@
         transition({ [category.equippedKey]: id }, kind === 'lure' ? 'lure' : 'rod', true);
       }
       return true;
+    }
+
+    function gearResaleValue(kind, id) {
+      const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
+      const item = category && Object.hasOwn(category.catalog, id) ? category.catalog[id] : null;
+      return item ? Math.floor(item.price / 2) : null;
+    }
+
+    function sellGear(kind, id) {
+      const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
+      if (!category || state.phase !== 'ready') return null;
+      const owned = state[category.ownedKey];
+      if (!owned.includes(id) || owned.length <= 1) return null;
+      const remaining = owned.filter(ownedId => ownedId !== id);
+      const wasEquipped = state[category.equippedKey] === id;
+      const replacementId = wasEquipped ? remaining.reduce((bestId, candidateId) => {
+        const best = category.catalog[bestId], candidate = category.catalog[candidateId];
+        return candidate.tier > best.tier || (candidate.tier === best.tier && candidate.price > best.price) ? candidateId : bestId;
+      }) : state[category.equippedKey];
+      const value = gearResaleValue(kind, id);
+      transition({
+        coins: state.coins + value,
+        [category.ownedKey]: remaining,
+        [category.equippedKey]: replacementId,
+      }, 'gear-sale', true);
+      return { kind, id, value, wasEquipped, replacementId };
     }
 
     function sell(fishId) {
@@ -297,7 +323,7 @@
     }
 
     return {
-      action, purchase, equip, sell, setReeling,
+      action, purchase, equip, sell, sellGear, gearResaleValue, setReeling,
       getState: () => state,
       selectLure: id => equip('lure', id),
       subscribe(listener) {

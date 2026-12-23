@@ -79,6 +79,7 @@
       const owned = category === 'rod' ? state.ownedRods : state.ownedLures;
       const equipped = category === 'rod' ? state.rodId : state.lureId;
       const activeId = document.activeElement?.dataset.item;
+      const activeAction = document.activeElement?.dataset.gearAction;
       gearList.innerHTML = items[category].map(item => {
         const isEquipped = item.id === equipped;
         const isOwned = owned.includes(item.id);
@@ -90,6 +91,9 @@
         const context = favorite ? ` · Favors ${favorite.name.toLowerCase()}` : '';
         const rodStats = category === 'rod'
           ? `<p class="pier-market-stats">Power ×${item.power.toFixed(2)} · Control ×${item.control.toFixed(2)}</p>` : '';
+        const canSell = owned.length > 1;
+        const resale = coins(game.gearResaleValue(category, item.id));
+        const sellLabel = canSell ? `Sell · ${resale}` : `Keep last ${category}`;
         return `
           <article class="pier-market-row ${isEquipped ? 'active is-equipped' : ''}">
             ${artwork(item.id, category)}
@@ -98,12 +102,20 @@
               <p class="pier-market-meta">Level ${item.tier} · ${item.detail}${context}${extra}</p>
               ${rodStats}
             </div>
-            <button type="button" class="pier-market-button ${isOwned ? 'secondary' : ''}" data-item="${item.id}"
-              ${isEquipped ? 'aria-disabled="true"' : !isOwned && !afford ? 'disabled' : ''}
-              aria-label="${label} ${item.name}">${label}</button>
+            <div class="pier-gear-actions">
+              <button type="button" class="pier-market-button ${isOwned ? 'secondary' : ''}" data-item="${item.id}" data-gear-action="equip"
+                ${isEquipped ? 'aria-disabled="true"' : !isOwned && !afford ? 'disabled' : ''}
+                aria-label="${label} ${item.name}">${label}</button>
+              ${isOwned ? `<button type="button" class="pier-market-button sell-gear" data-item="${item.id}" data-gear-action="sell"
+                ${canSell ? '' : 'disabled'} aria-label="${canSell ? `Sell ${item.name} for ${resale}` : `Keep at least one ${category}`}">${sellLabel}</button>` : ''}
+            </div>
           </article>`;
       }).join('');
-      if (activeId) gearList.querySelector(`[data-item="${activeId}"]`)?.focus();
+      if (activeId) {
+        const priorButton = gearList.querySelector(`[data-item="${activeId}"][data-gear-action="${activeAction}"]`);
+        const nextButton = priorButton && !priorButton.disabled ? priorButton : gearList.querySelector('button[data-item]:not(:disabled):not([aria-disabled="true"])');
+        nextButton?.focus();
+      }
     }
 
     function render(state) {
@@ -166,9 +178,18 @@
       if (id) sell(id);
     });
     gearList.addEventListener('click', event => {
-      const button = event.target.closest('[data-item]');
-      if (!button || button.getAttribute('aria-disabled') === 'true') return;
+      const button = event.target.closest('button[data-item]');
+      if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
       const item = items[category].find(candidate => candidate.id === button.dataset.item);
+      if (!item) return;
+      if (button.dataset.gearAction === 'sell') {
+        const sale = game.sellGear(category, item.id);
+        if (sale) {
+          const replacement = items[category].find(candidate => candidate.id === sale.replacementId);
+          feedback.textContent = `Sold ${item.name} for ${coins(sale.value)}.${sale.wasEquipped ? ` ${replacement.name} equipped.` : ''}`;
+        }
+        return;
+      }
       const state = game.getState();
       const owned = category === 'rod' ? state.ownedRods : state.ownedLures;
       if (owned.includes(item.id)) {

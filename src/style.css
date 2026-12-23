@@ -18,6 +18,8 @@ body {
   min-height: 100vh;
 }
 button { font: inherit; color: inherit; }
+button, button * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:not(:is(:disabled, [aria-disabled="true"])) { cursor: pointer; }
 button:focus-visible { outline: 2px solid #ffd69d; outline-offset: 4px; }
 [hidden] { display: none !important; }
@@ -173,6 +175,9 @@ main { padding-block: 27px 38px; }
 .header-button:not([aria-disabled='true']):hover { background: #3a3429; border-color: #8e7555; }
 .header-button[aria-disabled='true'], .loadout-item[aria-disabled='true'], .crate-button[aria-disabled='true'] { opacity: .58; cursor: default; }
 .action { min-width: 167px; touch-action: none; user-select: none; }
+.action * { pointer-events: none; }
+.action-copy { display: flex; flex-direction: column; align-items: center; }
+.action-copy small { display: none; }
 .action kbd { padding-inline: 5px; }
 .action[data-phase='waiting'] kbd { display: none; }
 .action[data-phase='fighting'][data-reeling='true'] { background: #f7c58c; }
@@ -259,4 +264,18 @@ main { padding-block: 27px 38px; }
   .species { min-height: 91px; }
   .species img { width: 38%; height: 50px; }
   .rarity { font-size: 8px; }
+}
+
+/* Large press-and-hold controls for iPad and other touch screens. */
+@media (pointer: coarse) {
+  .pier-controls { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+  .action { min-height: 80px; width: 100%; font-size: 21px; border-radius: 14px; gap: 14px; }
+  .action-copy small { display: block; margin-top: 4px; font-size: 13px; font-weight: 550; }
+  .action kbd { display: none; }
+  .action:hover:not(:is(:disabled, [aria-disabled="true"])) { transform: none; }
+  .action[data-reeling='true'] { box-shadow: inset 0 3px 8px #6b431b44; }
+  .status strong { font-size: 16px; }
+  .status p { font-size: 13px; }
+  .header-controls { flex-wrap: wrap; }
+  .header-button, .music-button, .crate-button { min-height: 44px; }
 }

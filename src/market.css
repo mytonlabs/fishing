@@ -169,6 +169,11 @@
 .pier-market-button:is(:disabled, [aria-disabled="true"]) { background: #2a3935; border-color: #3e4f48; color: #a9b5a6; }
 .pier-market-button.secondary:not(:disabled, [aria-disabled="true"]) { background: #344a43; border-color: #4a665a; color: #e0eee0; }
 .pier-market-button.secondary:hover:not(:disabled, [aria-disabled="true"]) { background: #415e53; }
+.pier-gear-actions { display: grid; gap: 7px; min-width: 126px; }
+.pier-gear-actions .pier-market-button { min-height: 44px; }
+.pier-market-button.sell-gear:not(:disabled) { background: #302d25; color: #e9c9a1; border-color: #796448; }
+.pier-market-button.sell-gear:hover:not(:disabled) { background: #443929; }
+.pier-gear-tip { margin-bottom: 13px; color: #bdcbbf; font-size: 12px; line-height: 1.5; }
 .pier-market-empty { padding: 22px 10px; color: #b5c5bf; text-align: center; }
 .pier-market-footer {
   display: flex;
@@ -202,4 +207,14 @@
   .pier-market-row .pier-market-button, .pier-market-row .pier-market-side { min-width: 74px; }
   .pier-market-feedback:not(:empty) { order: 4; flex-basis: 100%; }
   .pier-market-feedback:empty { flex-basis: 0; }
+}
+@media (max-width: 550px) {
+  #pier-market-gear .pier-market-row { grid-template-columns: 43px minmax(0, 1fr); }
+  .pier-gear-actions { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pier-gear-actions > :only-child { grid-column: 1 / -1; }
+}
+@media (pointer: coarse) {
+  .pier-market-button, .pier-market-tabs button, .pier-market-close, .pier-market-link { min-height: 44px; }
+  .pier-market-close { width: 44px; }
+  .pier-market-tabs button, .pier-market-button { font-size: 14px; }
 }

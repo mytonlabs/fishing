@@ -134,6 +134,7 @@
     }
     const label = adviseRelease && fight.reeling ? 'Let go' : fight.reeling ? 'Reeling…' : 'Hold to reel';
     if (byId('action-label').textContent !== label) byId('action-label').textContent = label;
+    byId('action-hint').textContent = adviseRelease ? 'Lift your finger to ease tension' : fight.reeling ? 'Release to ease tension' : 'Press and hold to reel';
   }
 
   function render(state, event) {
@@ -144,11 +145,14 @@
       return;
     }
     const ready = phase === 'ready';
-    const gearChanged = !previousState || event === 'rod' || event === 'lure';
+    const gearChanged = !previousState || event === 'rod' || event === 'lure' || event === 'gear-sale';
     if (gearChanged) updateGear(state);
     if (gearChanged || event === 'catch') updateLog(state);
     if (!previousState || event === 'catch' || event === 'sell') updateCrate(state.inventory);
-    if (event === 'purchase' || event === 'sell') return;
+    if (event === 'purchase' || event === 'sell' || event === 'gear-sale') {
+      previousState = state;
+      return;
+    }
     if (['cast', 'bite', 'catch', 'miss'].includes(event)) audio.cue(event);
     if (event === 'hook') audio.cue('bite');
 
@@ -205,6 +209,10 @@
     byId('status-title').textContent = title;
     byId('status-detail').textContent = detail;
     byId('action-label').textContent = label;
+    if (phase !== 'fighting') byId('action-hint').textContent = {
+      ready: 'Tap to cast', casting: 'Your lure is on its way',
+      waiting: 'Tap to retrieve', biting: 'Press and hold to hook and reel',
+    }[phase];
     action.dataset.phase = phase;
     if (phase !== 'fighting') {
       action.dataset.danger = 'false';
@@ -224,24 +232,26 @@
 
   let reelKey;
   let reelPointer;
-  let reelClick = false;
   action.addEventListener('click', event => {
-    if (reelClick && event.detail > 0) {
-      reelClick = false;
-      return;
-    }
+    // Physical presses are handled immediately on pointerdown. Keep zero-detail
+    // clicks for assistive technology without triggering the action twice.
+    if (event.detail > 0 || event.pointerType) return;
     const state = game.getState();
     if (state.phase !== 'fighting') game.action();
-    else if (event.detail === 0) game.setReeling(!state.fight.reeling);
+    else game.setReeling(!state.fight.reeling);
   });
   action.addEventListener('pointerdown', event => {
-    reelClick = false;
-    if (game.getState().phase !== 'fighting' || event.button !== 0 || !event.isPrimary) return;
-    reelClick = true;
+    if (event.button !== 0 || !event.isPrimary || reelPointer !== undefined || game.getState().phase === 'casting') return;
+    event.preventDefault();
+    action.focus({ preventScroll: true });
     reelPointer = event.pointerId;
     action.setPointerCapture(reelPointer);
-    game.setReeling(true);
+    if (game.getState().phase !== 'fighting') game.action();
+    if (game.getState().phase === 'fighting') game.setReeling(true);
   });
+  for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
+    action.addEventListener(type, event => event.preventDefault());
+  }
   function releasePointer(event) {
     if (event.pointerId !== reelPointer) return;
     reelPointer = undefined;

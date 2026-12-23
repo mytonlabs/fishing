@@ -26,6 +26,8 @@ body {
   min-height: 100vh;
 }
 button { font: inherit; color: inherit; }
+button, button * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:not(:is(:disabled, [aria-disabled="true"])) { cursor: pointer; }
 button:focus-visible { outline: 2px solid #ffd69d; outline-offset: 4px; }
 [hidden] { display: none !important; }
@@ -181,6 +183,9 @@ main { padding-block: 27px 38px; }
 .header-button:not([aria-disabled='true']):hover { background: #3a3429; border-color: #8e7555; }
 .header-button[aria-disabled='true'], .loadout-item[aria-disabled='true'], .crate-button[aria-disabled='true'] { opacity: .58; cursor: default; }
 .action { min-width: 167px; touch-action: none; user-select: none; }
+.action * { pointer-events: none; }
+.action-copy { display: flex; flex-direction: column; align-items: center; }
+.action-copy small { display: none; }
 .action kbd { padding-inline: 5px; }
 .action[data-phase='waiting'] kbd { display: none; }
 .action[data-phase='fighting'][data-reeling='true'] { background: #f7c58c; }
@@ -267,6 +272,20 @@ main { padding-block: 27px 38px; }
   .species { min-height: 91px; }
   .species img { width: 38%; height: 50px; }
   .rarity { font-size: 8px; }
+}
+
+/* Large press-and-hold controls for iPad and other touch screens. */
+@media (pointer: coarse) {
+  .pier-controls { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+  .action { min-height: 80px; width: 100%; font-size: 21px; border-radius: 14px; gap: 14px; }
+  .action-copy small { display: block; margin-top: 4px; font-size: 13px; font-weight: 550; }
+  .action kbd { display: none; }
+  .action:hover:not(:is(:disabled, [aria-disabled="true"])) { transform: none; }
+  .action[data-reeling='true'] { box-shadow: inset 0 3px 8px #6b431b44; }
+  .status strong { font-size: 16px; }
+  .status p { font-size: 13px; }
+  .header-controls { flex-wrap: wrap; }
+  .header-button, .music-button, .crate-button { min-height: 44px; }
 }
 
 .pier-market {
@@ -440,6 +459,11 @@ main { padding-block: 27px 38px; }
 .pier-market-button:is(:disabled, [aria-disabled="true"]) { background: #2a3935; border-color: #3e4f48; color: #a9b5a6; }
 .pier-market-button.secondary:not(:disabled, [aria-disabled="true"]) { background: #344a43; border-color: #4a665a; color: #e0eee0; }
 .pier-market-button.secondary:hover:not(:disabled, [aria-disabled="true"]) { background: #415e53; }
+.pier-gear-actions { display: grid; gap: 7px; min-width: 126px; }
+.pier-gear-actions .pier-market-button { min-height: 44px; }
+.pier-market-button.sell-gear:not(:disabled) { background: #302d25; color: #e9c9a1; border-color: #796448; }
+.pier-market-button.sell-gear:hover:not(:disabled) { background: #443929; }
+.pier-gear-tip { margin-bottom: 13px; color: #bdcbbf; font-size: 12px; line-height: 1.5; }
 .pier-market-empty { padding: 22px 10px; color: #b5c5bf; text-align: center; }
 .pier-market-footer {
   display: flex;
@@ -473,6 +497,16 @@ main { padding-block: 27px 38px; }
   .pier-market-row .pier-market-button, .pier-market-row .pier-market-side { min-width: 74px; }
   .pier-market-feedback:not(:empty) { order: 4; flex-basis: 100%; }
   .pier-market-feedback:empty { flex-basis: 0; }
+}
+@media (max-width: 550px) {
+  #pier-market-gear .pier-market-row { grid-template-columns: 43px minmax(0, 1fr); }
+  .pier-gear-actions { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pier-gear-actions > :only-child { grid-column: 1 / -1; }
+}
+@media (pointer: coarse) {
+  .pier-market-button, .pier-market-tabs button, .pier-market-close, .pier-market-link { min-height: 44px; }
+  .pier-market-close { width: 44px; }
+  .pier-market-tabs button, .pier-market-button { font-size: 14px; }
 }
 </style>
 </head>
@@ -521,7 +555,7 @@ main { padding-block: 27px 38px; }
             <span class="status-icon" data-icon="waves" aria-hidden="true"></span>
             <div aria-live="assertive" aria-atomic="true"><strong id="status-title">Ready to fish</strong><p id="status-detail">Cast your line and watch for a bite.</p></div>
           </div>
-          <button type="button" class="action" id="action" aria-keyshortcuts="Space Enter"><span data-icon="cast" aria-hidden="true"></span><span id="action-label">Cast line</span><kbd aria-hidden="true">Space</kbd></button>
+          <button type="button" class="action" id="action" aria-keyshortcuts="Space Enter"><span data-icon="cast" aria-hidden="true"></span><span class="action-copy"><span id="action-label">Cast line</span><small id="action-hint" aria-hidden="true">Tap to cast</small></span><kbd aria-hidden="true">Space</kbd></button>
         </div>
       </section>
       <aside class="tackle panel" aria-labelledby="tackle-title">
@@ -571,6 +605,7 @@ main { padding-block: 27px 38px; }
     <div class="pier-market-list" id="pier-market-fish"></div>
   </section>
   <section id="pier-shop-view" class="pier-market-view" aria-label="Fishing equipment for sale" hidden>
+    <p class="pier-gear-tip">Sell owned gear for 50% of its shop price. Keep at least one rod and one lure. Selling equipped gear equips your best remaining item.</p>
     <div class="pier-market-tabs" role="tablist" aria-label="Equipment type">
       <button id="pier-rod-tab" role="tab" type="button" data-kind="rod" aria-selected="true" aria-controls="pier-market-gear">Rods</button>
       <button id="pier-lure-tab" role="tab" type="button" data-kind="lure" aria-selected="false" aria-controls="pier-market-gear" tabindex="-1">Lures</button>
@@ -683,8 +718,8 @@ main { padding-block: 27px 38px; }
       const owned = Array.isArray(saved?.[ownedKey])
         ? saved[ownedKey].filter(id => typeof id === 'string' && Object.hasOwn(items, id))
         : [];
-      state[ownedKey] = [...new Set([starter, ...owned])];
-      state[equippedKey] = owned.includes(saved?.[equippedKey]) ? saved[equippedKey] : starter;
+      state[ownedKey] = [...new Set(owned.length ? owned : [starter])];
+      state[equippedKey] = state[ownedKey].includes(saved?.[equippedKey]) ? saved[equippedKey] : state[ownedKey][0];
     }
     return state;
   }
@@ -730,7 +765,7 @@ main { padding-block: 27px 38px; }
     function purchase(kind, id) {
       const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
       const item = category && Object.hasOwn(category.catalog, id) ? category.catalog[id] : null;
-      if (!item || state[category.ownedKey].includes(id) || state.coins < item.price) return false;
+      if (!item || state.phase !== 'ready' || state[category.ownedKey].includes(id) || state.coins < item.price) return false;
       transition({
         coins: state.coins - item.price,
         [category.ownedKey]: [...state[category.ownedKey], id],
@@ -745,6 +780,32 @@ main { padding-block: 27px 38px; }
         transition({ [category.equippedKey]: id }, kind === 'lure' ? 'lure' : 'rod', true);
       }
       return true;
+    }
+
+    function gearResaleValue(kind, id) {
+      const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
+      const item = category && Object.hasOwn(category.catalog, id) ? category.catalog[id] : null;
+      return item ? Math.floor(item.price / 2) : null;
+    }
+
+    function sellGear(kind, id) {
+      const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
+      if (!category || state.phase !== 'ready') return null;
+      const owned = state[category.ownedKey];
+      if (!owned.includes(id) || owned.length <= 1) return null;
+      const remaining = owned.filter(ownedId => ownedId !== id);
+      const wasEquipped = state[category.equippedKey] === id;
+      const replacementId = wasEquipped ? remaining.reduce((bestId, candidateId) => {
+        const best = category.catalog[bestId], candidate = category.catalog[candidateId];
+        return candidate.tier > best.tier || (candidate.tier === best.tier && candidate.price > best.price) ? candidateId : bestId;
+      }) : state[category.equippedKey];
+      const value = gearResaleValue(kind, id);
+      transition({
+        coins: state.coins + value,
+        [category.ownedKey]: remaining,
+        [category.equippedKey]: replacementId,
+      }, 'gear-sale', true);
+      return { kind, id, value, wasEquipped, replacementId };
     }
 
     function sell(fishId) {
@@ -884,7 +945,7 @@ main { padding-block: 27px 38px; }
     }
 
     return {
-      action, purchase, equip, sell, setReeling,
+      action, purchase, equip, sell, sellGear, gearResaleValue, setReeling,
       getState: () => state,
       selectLure: id => equip('lure', id),
       subscribe(listener) {
@@ -1751,6 +1812,7 @@ main { padding-block: 27px 38px; }
       const owned = category === 'rod' ? state.ownedRods : state.ownedLures;
       const equipped = category === 'rod' ? state.rodId : state.lureId;
       const activeId = document.activeElement?.dataset.item;
+      const activeAction = document.activeElement?.dataset.gearAction;
       gearList.innerHTML = items[category].map(item => {
         const isEquipped = item.id === equipped;
         const isOwned = owned.includes(item.id);
@@ -1762,6 +1824,9 @@ main { padding-block: 27px 38px; }
         const context = favorite ? ` · Favors ${favorite.name.toLowerCase()}` : '';
         const rodStats = category === 'rod'
           ? `<p class="pier-market-stats">Power ×${item.power.toFixed(2)} · Control ×${item.control.toFixed(2)}</p>` : '';
+        const canSell = owned.length > 1;
+        const resale = coins(game.gearResaleValue(category, item.id));
+        const sellLabel = canSell ? `Sell · ${resale}` : `Keep last ${category}`;
         return `
           <article class="pier-market-row ${isEquipped ? 'active is-equipped' : ''}">
             ${artwork(item.id, category)}
@@ -1770,12 +1835,20 @@ main { padding-block: 27px 38px; }
               <p class="pier-market-meta">Level ${item.tier} · ${item.detail}${context}${extra}</p>
               ${rodStats}
             </div>
-            <button type="button" class="pier-market-button ${isOwned ? 'secondary' : ''}" data-item="${item.id}"
-              ${isEquipped ? 'aria-disabled="true"' : !isOwned && !afford ? 'disabled' : ''}
-              aria-label="${label} ${item.name}">${label}</button>
+            <div class="pier-gear-actions">
+              <button type="button" class="pier-market-button ${isOwned ? 'secondary' : ''}" data-item="${item.id}" data-gear-action="equip"
+                ${isEquipped ? 'aria-disabled="true"' : !isOwned && !afford ? 'disabled' : ''}
+                aria-label="${label} ${item.name}">${label}</button>
+              ${isOwned ? `<button type="button" class="pier-market-button sell-gear" data-item="${item.id}" data-gear-action="sell"
+                ${canSell ? '' : 'disabled'} aria-label="${canSell ? `Sell ${item.name} for ${resale}` : `Keep at least one ${category}`}">${sellLabel}</button>` : ''}
+            </div>
           </article>`;
       }).join('');
-      if (activeId) gearList.querySelector(`[data-item="${activeId}"]`)?.focus();
+      if (activeId) {
+        const priorButton = gearList.querySelector(`[data-item="${activeId}"][data-gear-action="${activeAction}"]`);
+        const nextButton = priorButton && !priorButton.disabled ? priorButton : gearList.querySelector('button[data-item]:not(:disabled):not([aria-disabled="true"])');
+        nextButton?.focus();
+      }
     }
 
     function render(state) {
@@ -1838,9 +1911,18 @@ main { padding-block: 27px 38px; }
       if (id) sell(id);
     });
     gearList.addEventListener('click', event => {
-      const button = event.target.closest('[data-item]');
-      if (!button || button.getAttribute('aria-disabled') === 'true') return;
+      const button = event.target.closest('button[data-item]');
+      if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
       const item = items[category].find(candidate => candidate.id === button.dataset.item);
+      if (!item) return;
+      if (button.dataset.gearAction === 'sell') {
+        const sale = game.sellGear(category, item.id);
+        if (sale) {
+          const replacement = items[category].find(candidate => candidate.id === sale.replacementId);
+          feedback.textContent = `Sold ${item.name} for ${coins(sale.value)}.${sale.wasEquipped ? ` ${replacement.name} equipped.` : ''}`;
+        }
+        return;
+      }
       const state = game.getState();
       const owned = category === 'rod' ? state.ownedRods : state.ownedLures;
       if (owned.includes(item.id)) {
@@ -2014,6 +2096,7 @@ main { padding-block: 27px 38px; }
     }
     const label = adviseRelease && fight.reeling ? 'Let go' : fight.reeling ? 'Reeling…' : 'Hold to reel';
     if (byId('action-label').textContent !== label) byId('action-label').textContent = label;
+    byId('action-hint').textContent = adviseRelease ? 'Lift your finger to ease tension' : fight.reeling ? 'Release to ease tension' : 'Press and hold to reel';
   }
 
   function render(state, event) {
@@ -2024,11 +2107,14 @@ main { padding-block: 27px 38px; }
       return;
     }
     const ready = phase === 'ready';
-    const gearChanged = !previousState || event === 'rod' || event === 'lure';
+    const gearChanged = !previousState || event === 'rod' || event === 'lure' || event === 'gear-sale';
     if (gearChanged) updateGear(state);
     if (gearChanged || event === 'catch') updateLog(state);
     if (!previousState || event === 'catch' || event === 'sell') updateCrate(state.inventory);
-    if (event === 'purchase' || event === 'sell') return;
+    if (event === 'purchase' || event === 'sell' || event === 'gear-sale') {
+      previousState = state;
+      return;
+    }
     if (['cast', 'bite', 'catch', 'miss'].includes(event)) audio.cue(event);
     if (event === 'hook') audio.cue('bite');
 
@@ -2085,6 +2171,10 @@ main { padding-block: 27px 38px; }
     byId('status-title').textContent = title;
     byId('status-detail').textContent = detail;
     byId('action-label').textContent = label;
+    if (phase !== 'fighting') byId('action-hint').textContent = {
+      ready: 'Tap to cast', casting: 'Your lure is on its way',
+      waiting: 'Tap to retrieve', biting: 'Press and hold to hook and reel',
+    }[phase];
     action.dataset.phase = phase;
     if (phase !== 'fighting') {
       action.dataset.danger = 'false';
@@ -2104,24 +2194,26 @@ main { padding-block: 27px 38px; }
 
   let reelKey;
   let reelPointer;
-  let reelClick = false;
   action.addEventListener('click', event => {
-    if (reelClick && event.detail > 0) {
-      reelClick = false;
-      return;
-    }
+    // Physical presses are handled immediately on pointerdown. Keep zero-detail
+    // clicks for assistive technology without triggering the action twice.
+    if (event.detail > 0 || event.pointerType) return;
     const state = game.getState();
     if (state.phase !== 'fighting') game.action();
-    else if (event.detail === 0) game.setReeling(!state.fight.reeling);
+    else game.setReeling(!state.fight.reeling);
   });
   action.addEventListener('pointerdown', event => {
-    reelClick = false;
-    if (game.getState().phase !== 'fighting' || event.button !== 0 || !event.isPrimary) return;
-    reelClick = true;
+    if (event.button !== 0 || !event.isPrimary || reelPointer !== undefined || game.getState().phase === 'casting') return;
+    event.preventDefault();
+    action.focus({ preventScroll: true });
     reelPointer = event.pointerId;
     action.setPointerCapture(reelPointer);
-    game.setReeling(true);
+    if (game.getState().phase !== 'fighting') game.action();
+    if (game.getState().phase === 'fighting') game.setReeling(true);
   });
+  for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
+    action.addEventListener(type, event => event.preventDefault());
+  }
   function releasePointer(event) {
     if (event.pointerId !== reelPointer) return;
     reelPointer = undefined;
