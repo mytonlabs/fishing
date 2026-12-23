@@ -16,6 +16,8 @@ gear = json.loads((work / 'gear.json').read_text(encoding='utf-8'))
 page = page.replace('/*__GEAR__*/ {}', json.dumps(gear))
 fish = json.loads((work / 'fish.json').read_text(encoding='utf-8'))
 page = page.replace('/*__FISH__*/ []', json.dumps(fish)).replace('__SPECIES_COUNT__', str(len(fish)))
+locations = json.loads((work / 'locations.json').read_text(encoding='utf-8'))
+page = page.replace('/*__LOCATIONS__*/ []', json.dumps(locations))
 
 
 def data_url(filename, mime='image/png'):
@@ -123,6 +125,8 @@ for kind, items in gear.items():
     for item in items:
         art[item['id']] = [gear_art(item, kind), item['color']]
 angler = {pose: data_url(f'angler-{pose}.png') for pose in ['idle', 'backswing', 'casting', 'reeling']}
+location_art = {place['id']: data_url(place['scene'], 'image/jpeg' if place['scene'].endswith('.jpg') else 'image/png') for place in locations}
+page = page.replace('/*__LOCATION_ART__*/ {}', json.dumps(location_art))
 page = page.replace('/*__ART__*/ {}', json.dumps(art)).replace('/*__ANGLER_ART__*/ {}', json.dumps(angler))
 page = page.replace('__SCENE__', data_url('pier-v2.jpg', 'image/jpeg'))
 page = page.replace('__FISH_MACKEREL__', art['mackerel'][0])

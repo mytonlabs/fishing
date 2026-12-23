@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { fish, lures, rods, rarities, createGame } = window.PierFishing;
+  const { fish, lures, rods, rarities, locations, createGame } = window.PierFishing;
   const audio = window.PierAudio;
   const game = createGame();
   const byId = id => document.getElementById(id);
@@ -20,6 +20,13 @@
   const fishById = Object.fromEntries(fish.map(item => [item.id, item]));
   const art = /*__ART__*/ {};
   const angler = /*__ANGLER_ART__*/ {};
+  const locationArt = /*__LOCATION_ART__*/ {};
+  const locationSelect = byId('fishing-location');
+  const locationsById = Object.fromEntries(locations.map(place => [place.id, place]));
+  locationSelect.innerHTML = locations.map(place => `<option value="${place.id}">${place.name}</option>`).join('');
+  locationSelect.addEventListener('change', () => {
+    if (!game.setLocation(locationSelect.value)) locationSelect.value = game.getState().locationId;
+  });
   const icons = {
     hook: ['M14 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M12 6v11a4.5 4.5 0 1 1-9 0v-3 M3 14l3 3 M16 12h5 M18.5 9.5v5', 25],
     pin: ['M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 0 1 14 0z M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z', 15],
@@ -68,10 +75,26 @@
   const visual = window.PierScene.create({
     canvas: byId('water'), scene, image: scene.querySelector('img'), angler,
     fish: Object.fromEntries(fish.map(item => [item.id, art[item.id][0]])),
+    rods, lures, art, locations,
     getState: game.getState,
   });
   let previousState;
   let previousPrompt = '';
+
+  function updateLocation(state) {
+    const place = locationsById[state.locationId];
+    locationSelect.value = place.id;
+    locationSelect.disabled = state.phase !== 'ready';
+    if (!previousState || previousState.locationId !== place.id) {
+      const background = scene.querySelector('img');
+      background.src = locationArt[place.id];
+      background.alt = place.sceneAlt;
+      scene.dataset.location = place.id;
+      byId('location-name').textContent = place.name;
+      byId('location-time').textContent = place.timeLabel;
+      byId('location-detail').textContent = `${place.description} ${Object.keys(place.fishWeights).length} species · ${place.abundance} · Bites in ${place.minWaitMs / 1000}–${place.maxWaitMs / 1000}s`;
+    }
+  }
 
   function updateLog(state) {
     let discovered = 0;
@@ -85,11 +108,12 @@
         discovered++;
         card.querySelector('p').textContent = `${count} caught · Best ${weightText(best)}`;
       } else {
+        const present = locationsById[state.locationId].fishWeights[species.id] > 0;
         const needed = [
           rod.tier < species.minRod && `rod Lv. ${species.minRod}`,
           lure.tier < species.minLure && `lure Lv. ${species.minLure}`,
         ].filter(Boolean);
-        card.querySelector('p').textContent = needed.length ? `Needs ${needed.join(' + ')}` : 'Uncaught';
+        card.querySelector('p').textContent = !present ? `Found at ${locations.find(place => place.fishWeights[species.id] > 0).name}` : needed.length ? `Needs ${needed.join(' + ')}` : 'Uncaught';
       }
     }
     byId('log-count').textContent = `${discovered} / ${fish.length} species caught`;
@@ -139,6 +163,7 @@
 
   function render(state, event) {
     const { phase, result, stats, biteMs, fight } = state;
+    updateLocation(state);
     visual.onEvent(state, event);
     if (event === 'fight' || event === 'reeling') {
       updateFight(fight);
@@ -147,7 +172,7 @@
     const ready = phase === 'ready';
     const gearChanged = !previousState || event === 'rod' || event === 'lure' || event === 'gear-sale';
     if (gearChanged) updateGear(state);
-    if (gearChanged || event === 'catch') updateLog(state);
+    if (gearChanged || event === 'catch' || event === 'location') updateLog(state);
     if (!previousState || event === 'catch' || event === 'sell') updateCrate(state.inventory);
     if (event === 'purchase' || event === 'sell' || event === 'gear-sale') {
       previousState = state;
@@ -166,7 +191,7 @@
       label = 'Casting…';
     } else if (phase === 'waiting') {
       title = 'Line in the water';
-      detail = 'A bite can take up to 20 seconds.';
+      detail = `A bite can take up to ${locationsById[state.locationId].maxWaitMs / 1000} seconds here.`;
       label = 'Retrieve line';
     } else if (phase === 'biting') {
       title = 'Fish on!';

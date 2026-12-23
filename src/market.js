@@ -81,6 +81,12 @@
       const activeId = document.activeElement?.dataset.item;
       const activeAction = document.activeElement?.dataset.gearAction;
       gearList.innerHTML = items[category].map(item => {
+        if (!game.isGearRevealed(category, item.id)) return `
+          <article class="pier-market-row mystery-gear" aria-label="Unrevealed level ${item.tier} ${category}">
+            <span class="mystery-art" aria-hidden="true">?</span>
+            <div><strong>???</strong><p class="pier-market-meta">Level ${item.tier} ${category} · Get a level ${item.tier - 1} ${category} to reveal.</p></div>
+            <span class="mystery-lock">Undiscovered</span>
+          </article>`;
         const isEquipped = item.id === equipped;
         const isOwned = owned.includes(item.id);
         const cost = coins(item.price);
@@ -111,6 +117,7 @@
             </div>
           </article>`;
       }).join('');
+      byId('pier-gear-progress').textContent = `Your ${category} collection: level ${state.gearLevels[category]} · Buying higher-level gear reveals the next level.`;
       if (activeId) {
         const priorButton = gearList.querySelector(`[data-item="${activeId}"][data-gear-action="${activeAction}"]`);
         const nextButton = priorButton && !priorButton.disabled ? priorButton : gearList.querySelector('button[data-item]:not(:disabled):not([aria-disabled="true"])');

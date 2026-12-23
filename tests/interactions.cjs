@@ -60,7 +60,14 @@ const clickGear = (id, gearAction) => {
   const button = new Element(); button.dataset = { item: id, gearAction };
   byId('pier-market-gear').emit('click', { target: button });
 };
+byId('fishing-location').value = 'gull-cove'; byId('fishing-location').emit('change');
+assert.equal(game.getState().locationId, 'gull-cove');
+assert.equal(byId('location-name').textContent, 'Gull Rock Cove');
+assert.ok(byId('location-detail').textContent.includes('42 species'));
+byId('fishing-location').value = 'cedar-pier'; byId('fishing-location').emit('change');
 byId('open-gear').emit('click');
+assert.ok(byId('pier-market-gear').innerHTML.includes('???'));
+assert.ok(!byId('pier-market-gear').innerHTML.includes('Leviathan Elite'));
 assert.ok(byId('pier-market-gear').innerHTML.includes('Sell · 180 VicCoin'));
 clickGear('wooden-rod', 'sell');
 assert.equal(game.getState().rodId, 'worn-rod');
@@ -85,6 +92,7 @@ function nextTimer() {
 }
 assert.equal(action.emit('pointerdown').defaultPrevented, true);
 assert.equal(game.getState().phase, 'casting');
+assert.equal(byId('fishing-location').disabled, true);
 action.emit('pointerup'); action.emit('click');
 nextTimer(); assert.equal(game.getState().phase, 'waiting');
 action.emit('click'); assert.equal(game.getState().phase, 'waiting', 'Do not act again on a compatibility click');

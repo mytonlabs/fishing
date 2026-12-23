@@ -40,12 +40,19 @@
     return image?.complete && image.naturalWidth > 0;
   }
 
-  function create({ canvas, scene, image, angler = {}, fish = {}, getState }) {
+  function create({ canvas, scene, image, angler = {}, fish = {}, rods = [], lures = [], art = {}, locations = [], getState }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return { onEvent() {} };
 
     const portraits = loadArt(angler);
     const fishArt = loadArt(fish);
+    const lureArt = loadArt(Object.fromEntries(lures.map(item => [item.id, art[item.id]?.[0]])));
+    const rodsById = Object.fromEntries(rods.map(item => [item.id, item]));
+    const places = Object.fromEntries(locations.map(place => [place.id, place]));
+    const currentPlace = () => places[getState().locationId] || locations[0] || {
+      id: 'cedar-pier', anchor: pierAnchor, landing: { x: .44, y: .705 }, ambientCount: 3,
+      ambientFish: ['sardine', 'herring'], fishWeights: { salmon: 1, mackerel: 1 },
+    };
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0;
     let height = 0;
@@ -62,6 +69,9 @@
     let crankPhase = 2;
     let pumpPhase = 0;
     let reelAmount = 0;
+    let jump;
+    const jumpDelay = () => 120000 + Math.random() * 240000;
+    let nextJumpAt = performance.now() + jumpDelay();
 
     function resize() {
       const oldWidth = width;
@@ -82,16 +92,22 @@
       const position = getComputedStyle(image).objectPosition.split(' ').map(value => parseFloat(value) / 100);
       const offsetX = (width - backgroundWidth) * (Number.isFinite(position[0]) ? position[0] : .62);
       const offsetY = (height - backgroundHeight) * (Number.isFinite(position[1]) ? position[1] : .30);
-      bodyHeight = clamp(backgroundHeight * .245, Math.min(height * .52, 73), height * .47);
+      bodyHeight = clamp(backgroundHeight * .295, Math.min(height * .60, 86), height * .54);
+      const place = currentPlace();
       feet = {
-        x: Math.min(offsetX + backgroundWidth * pierAnchor.x, width - bodyHeight * .27),
-        y: offsetY + backgroundHeight * pierAnchor.y
+        x: Math.min(offsetX + backgroundWidth * place.anchor.x, width - bodyHeight * .27),
+        y: offsetY + backgroundHeight * place.anchor.y
       };
-      landing = { x: width * .44, y: height * .705 };
+      landing = { x: width * place.landing.x, y: height * place.landing.y };
     }
 
     function onEvent(state, event) {
       const now = performance.now();
+      if (event === 'location') {
+        finish = undefined; latestFight = undefined; swim = undefined;
+        rippleStart = -Infinity; jump = undefined; nextJumpAt = now + jumpDelay();
+        resize();
+      }
       if (event === 'cast') {
         finish = undefined;
         latestFight = undefined;
@@ -125,7 +141,7 @@
         const x = width * (.065 + ((i * 13) % 37) / 68);
         const y = height * (.55 + ((i * 17) % 31) / 83);
         const light = Math.max(0, Math.sin(now / (1300 + i * 173) + i * 2.1));
-        ctx.fillStyle = `rgba(255, 202, 130, ${light ** 4 * .2})`;
+        ctx.fillStyle = `rgba(${currentPlace().id === 'gull-cove' ? '195, 233, 240' : '255, 202, 130'}, ${light ** 4 * .2})`;
         ctx.fillRect(x, y, 4 + light * (7 + i % 4), 1.15);
       }
     }
@@ -182,24 +198,35 @@
       };
     }
 
-    function rod(grip, length, angle, bend, crank) {
+    function rod(grip, length, angle, bend, crank, model) {
       const dx = Math.cos(angle);
       const dy = Math.sin(angle);
       const last = { x: grip.x + dx * length + Math.abs(dy) * bend * .42, y: grip.y + dy * length + bend };
       const mid = { x: grip.x + dx * length * .56, y: grip.y + dy * length * .56 - bend * .29 };
       const paint = ctx.createLinearGradient(grip.x, grip.y, last.x, last.y);
       paint.addColorStop(0, '#302d23');
-      paint.addColorStop(.31, '#936345');
-      paint.addColorStop(.88, '#cebca2');
+      paint.addColorStop(.31, model?.color || '#936345');
+      paint.addColorStop(.88, model?.color || '#cebca2');
       paint.addColorStop(1, '#ebd4a9');
       ctx.lineCap = 'round';
-      ctx.lineWidth = Math.max(1.05, bodyHeight * .013);
+      ctx.lineWidth = Math.max(1.05, bodyHeight * (.009 + (model?.tier || 1) * .0015));
       ctx.strokeStyle = paint;
       ctx.beginPath();
       ctx.moveTo(grip.x - dx * length * .10, grip.y - dy * length * .10);
       ctx.lineTo(grip.x, grip.y);
       ctx.quadraticCurveTo(mid.x, mid.y, last.x, last.y);
       ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(grip.x - dx * length * .10, grip.y - dy * length * .10);
+      ctx.lineTo(grip.x + dx * length * .12, grip.y + dy * length * .12);
+      ctx.strokeStyle = (model?.tier || 1) <= 2 ? '#b59166' : '#344346';
+      ctx.lineWidth = Math.max(2.2, bodyHeight * .022);
+      ctx.stroke();
+      for (const amount of [.35, .57, .78]) {
+        const x = mix(grip.x, last.x, amount), y = mix(grip.y, last.y, amount) - bend * Math.sin(amount * pi) * .3;
+        ctx.beginPath(); ctx.ellipse(x, y, bodyHeight * .012, bodyHeight * .017, angle, 0, tau);
+        ctx.strokeStyle = '#d4d9cc'; ctx.lineWidth = .7; ctx.stroke();
+      }
       const { center, radius: reelSize, knob } = reelGeometry(grip, crank);
       const reelX = center.x;
       const reelY = center.y;
@@ -212,7 +239,7 @@
       ctx.beginPath();
       ctx.arc(reelX, reelY, reelSize, 0, tau);
       ctx.fillStyle = '#35403a';
-      ctx.strokeStyle = '#d4af7c';
+      ctx.strokeStyle = model?.color || '#d4af7c';
       ctx.lineWidth = .66;
       ctx.fill();
       ctx.stroke();
@@ -228,6 +255,18 @@
         ctx.fill();
       }
       return last;
+    }
+
+    function drawLure(id, spot, angle = 0, submerged = false) {
+      const artwork = lureArt[id];
+      if (!isReady(artwork)) return;
+      const size = clamp(bodyHeight * .15, 16, 27);
+      ctx.save(); ctx.translate(spot.x, spot.y); ctx.rotate(angle);
+      ctx.globalAlpha = submerged ? .75 : 1;
+      const scale = size / Math.max(artwork.naturalWidth, artwork.naturalHeight);
+      ctx.drawImage(artwork, -artwork.naturalWidth * scale / 2, -artwork.naturalHeight * scale / 2,
+        artwork.naturalWidth * scale, artwork.naturalHeight * scale);
+      ctx.restore();
     }
 
     function drawFallback(poseName, grip, rig) {
@@ -432,13 +471,40 @@
 
     function drawShoal(now, still) {
       // Quiet silhouettes live below the surface, well clear of the pier.
-      for (let i = 0; i < 3; i++) {
+      const place = currentPlace();
+      for (let i = 0; i < place.ambientCount; i++) {
         const time = still ? i * 2 : now / 1000 * .22 + i * 2.1;
         const x = width * (.28 + Math.sin(time) * .16);
         const y = height * (.83 + Math.sin(time * 1.8 + i) * .035);
         const heading = Math.atan2(Math.cos(time * 1.8 + i) * .25, Math.cos(time));
-        drawFish(i === 1 ? 'herring' : 'sardine', { x, y }, clamp(width * .046, 19, 40),
+        drawFish(place.ambientFish[i % place.ambientFish.length], { x, y }, clamp(width * .046, 19, 40),
           heading, true, still ? 0 : now / 170 + i * 3, .22, still);
+      }
+    }
+
+    function drawRareJump(now, still, state) {
+      if (still) { jump = undefined; nextJumpAt = Math.max(nextJumpAt, now + 120000); return; }
+      if (!jump && now >= nextJumpAt) {
+        if (state.phase !== 'ready' && state.phase !== 'waiting') { nextJumpAt = now + 20000; return; }
+        const candidates = ['salmon', 'mackerel', 'garfish', 'mahi-mahi', 'sea-bass'].filter(id => currentPlace().fishWeights[id] > 0);
+        jump = { started: now, x: width * (.14 + Math.random() * .23), y: height * .67,
+          distance: width * .12, fishId: candidates[Math.floor(Math.random() * candidates.length)], size: clamp(width * .065, 27, 62) };
+        nextJumpAt = now + jumpDelay();
+      }
+      if (!jump) return;
+      const elapsed = now - jump.started, progress = clamp(elapsed / 1150, 0, 1);
+      const x = jump.x + progress * jump.distance;
+      drawSplash(jump.x, jump.y, elapsed, jump.size * .5);
+      ring(jump.x, jump.y, elapsed / 1100, jump.size * .65, .55);
+      if (elapsed <= 1150) {
+        ctx.save(); ctx.translate(x, jump.y - Math.sin(progress * pi) * height * .17);
+        ctx.rotate(-.72 * Math.cos(progress * pi));
+        drawFish(jump.fishId, { x: 0, y: 0 }, jump.size, 0, false, elapsed / 70, 1);
+        ctx.restore();
+      } else {
+        drawSplash(x, jump.y, elapsed - 1150, jump.size * .8);
+        ring(x, jump.y, (elapsed - 1150) / 650, jump.size * .85, .65);
+        if (elapsed > 1800) jump = undefined;
       }
     }
 
@@ -478,6 +544,7 @@
       const headOffset = Math.cos(swim.heading) * size * .43;
       const head = { x: fishSpot.x + headOffset * Math.cos(tilt), y: fishSpot.y + headOffset * Math.sin(tilt) };
       line(tip, head, mix(16, 1, fight.tension));
+      drawLure(getState().lureId, head, tilt, true);
       // A soft shadow, drifting wake, and occasional surface roll anchor the
       // fish in the water instead of making it look pasted over the scene.
       ctx.save();
@@ -502,6 +569,7 @@
       ctx.clearRect(0, 0, width, height);
       const state = getState();
       const still = reduced.matches;
+      if (now - lastFrame > 3000) { jump = undefined; nextJumpAt = now + jumpDelay(); }
       const elapsed = Math.max(0, now - phaseTime);
       const isCasting = state.phase === 'casting';
       const inWater = state.phase === 'waiting' || state.phase === 'biting';
@@ -520,6 +588,7 @@
       if (fight) fightProgress = mix(fightProgress, justLanded ? 1 : fight.progress, still ? 1 : step);
       lastFrame = now;
       drawShoal(now, still);
+      drawRareJump(now, still, state);
 
       let poseName = 'idle';
       let angle = -127;
@@ -540,7 +609,8 @@
         ? reelingRig(portraits.reeling, pose, angle, still) : null;
       const grip = rig?.grip || { x: feet.x + bodyHeight * pose.gripX + lean * 1.5, y: feet.y + bodyHeight * pose.gripY - lean * 2 };
       const crank = rig?.crank ?? (still ? 2 : crankPhase);
-      const tip = rod(grip, bodyHeight * .69, angle * pi / 180, bend, crank);
+      const rodModel = rodsById[state.rodId];
+      const tip = rod(grip, bodyHeight * (.65 + (rodModel?.tier || 1) * .02), angle * pi / 180, bend, crank, rodModel);
       const handRig = rig || (poseName === 'reeling' ? { knob: reelGeometry(grip, crank).knob } : null);
       if (fight) {
         fightDraw(now, fight, tip, still, elapsed, justLanded, dt);
@@ -559,6 +629,11 @@
         }
         line(tip, { x: bob.x, y: bob.y - 7 }, isCasting ? 7 : 20);
         drawBobber(bob, isCasting);
+        drawLure(state.lureId, { x: bob.x + 2, y: bob.y + (isCasting ? 5 : 12) }, still ? 0 : Math.sin(elapsed / 380) * .16, !isCasting);
+      } else {
+        const hanging = { x: tip.x + 3, y: tip.y + 21 };
+        line(tip, hanging, 3);
+        drawLure(state.lureId, hanging, 0, false);
       }
       if (!still && Number.isFinite(rippleStart) && now - rippleStart < 720) {
         drawSplash(landing.x, landing.y, now - rippleStart, 20);

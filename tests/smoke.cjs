@@ -100,34 +100,47 @@ assert.equal(initial.game.equip('rod', 'leviathan-rod'), false);
 console.log('PASS: 56 sea fish, 14 rods, 21 lures, free basic loadout, embedded artwork, and purchase restrictions');
 
 let shortest = Infinity, longest = 0;
+const smallBattles = [], largeBattles = [];
+let easyHeldCatches = 0, hardHeldSnaps = 0;
 for (const [rodId, lureId] of [
   ['worn-rod', 'plain-hook'], ['wooden-rod', 'shrimp-jig'],
   ['fiberglass-rod', 'blue-minnow'], ['carbon-rod', 'squid-skirt'],
   ['deepwater-rod', 'deep-glow'], ['leviathan-rod', 'sail-dancer'],
 ]) {
   for (let seed = 1; seed <= 12; seed++) {
-    const saved = { rodId, lureId, ownedRods: [rodId], ownedLures: [lureId] };
+    const saved = { rodId, lureId, ownedRods: [rodId], ownedLures: [lureId],
+      locationId: ['carbon-rod', 'deepwater-rod', 'leviathan-rod'].includes(rodId) ? 'gull-cove' : 'cedar-pier' };
     const paced = setup({ seed: seed * 617, saved });
     paced.hook();
     assert.equal(paced.game.equip('rod', 'worn-rod'), false, 'Cannot change gear during a fight');
     const result = paced.battle();
     assert.equal(result.type, 'catch', `${rodId}/${lureId}, seed ${seed}: ${result.reason}`);
-    assert.ok(result.warning && result.surges > 0, 'Battles must telegraph and include surges');
-    assert.ok(result.seconds > (rodId === 'worn-rod' ? 8 : 3), 'Battles must require sustained effort');
+    if (result.seconds > 5) assert.ok(result.warning && result.surges > 0, 'Longer battles must telegraph and include surges');
+    assert.ok(result.seconds > 1, 'Catches still require reeling');
+    const place = paced.api.locations.find(location => location.id === saved.locationId);
+    assert.ok(place.fishWeights[result.fishId] > 0, 'Only local species may bite');
+    if (result.weight < 1) smallBattles.push(result.seconds);
+    if (result.weight >= 30) largeBattles.push(result.seconds);
     shortest = Math.min(shortest, result.seconds); longest = Math.max(longest, result.seconds);
     const held = setup({ seed: seed * 617, saved }); held.hook();
     const heldResult = held.battle('hold');
     const species = paced.api.fish.find(fish => fish.id === result.fishId);
-    if (rodId === 'worn-rod' || paced.api.rarities[species.rarity].rank >= 3) {
+    if (result.weight >= 30 && paced.api.rarities[species.rarity].rank >= 3) {
       assert.equal(heldResult.reason, 'snap', 'Holding through a challenging fight must snap the line');
+      hardHeldSnaps++;
     }
+    if (result.weight < 1 && heldResult.type === 'catch') easyHeldCatches++;
   }
 }
 const abandoned = setup(); abandoned.hook();
 assert.equal(abandoned.battle('idle').reason, 'escape');
 const missed = setup(); missed.game.action(); missed.step(); missed.step(); missed.step();
 assert.equal(missed.game.getState().result.reason, 'bite');
-console.log(`PASS: 72 paced battles land fish (${shortest.toFixed(1)}–${longest.toFixed(1)} seconds); holding through challenging fights snaps the line; idle fish escape; missed bites time out`);
+assert.ok(smallBattles.length > 0 && largeBattles.length > 0);
+const average = values => values.reduce((sum, value) => sum + value, 0) / values.length;
+assert.ok(average(smallBattles) < average(largeBattles) * .6, 'Small fish should land much faster than large fish');
+assert.ok(easyHeldCatches > 0 && hardHeldSnaps > 0, 'Small fish allow simple reeling while large fish still need tension control');
+console.log(`PASS: 72 paced battles land local fish (${shortest.toFixed(1)}–${longest.toFixed(1)} seconds); small fish are easier, large fish still resist, and idle/missed fish escape`);
 
 initial.hook();
 const firstCatch = initial.battle();
@@ -198,3 +211,33 @@ const malformed = setup({ saved: { ownedRods: ['missing'], ownedLures: [] } }).g
 assert.equal(malformed.rodId, 'worn-rod');
 assert.equal(malformed.lureId, 'plain-hook');
 console.log('PASS: half-price gear sales, equipped-item replacement, last-item protection, no repeat sales, and sold gear stays sold after reload');
+
+const explorer = setup({ saved: { coins: 100000 } });
+assert.equal(explorer.api.locations.length, 2);
+assert.equal(Object.keys(explorer.api.locations[0].fishWeights).length, 37);
+assert.equal(Object.keys(explorer.api.locations[1].fishWeights).length, 42);
+assert.equal(new Set(explorer.api.locations.flatMap(place => Object.keys(place.fishWeights))).size, 56);
+assert.equal(explorer.game.isGearRevealed('rod', 'leviathan-rod'), false);
+assert.equal(explorer.game.purchase('rod', 'leviathan-rod'), false, 'Coins alone cannot bypass discovery');
+assert.ok(explorer.game.purchase('rod', 'wooden-rod'));
+assert.ok(explorer.game.isGearRevealed('rod', 'fiberglass-rod'));
+assert.equal(explorer.game.isGearRevealed('rod', 'carbon-rod'), false);
+assert.ok(explorer.game.purchase('rod', 'fiberglass-rod'));
+assert.ok(explorer.game.purchase('rod', 'carbon-rod'));
+assert.ok(explorer.game.isGearRevealed('rod', 'leviathan-rod'));
+assert.ok(explorer.game.sellGear('rod', 'carbon-rod'));
+assert.ok(explorer.api.createGame().isGearRevealed('rod', 'leviathan-rod'), 'Discoveries survive selling and reloading');
+assert.equal(explorer.game.isGearRevealed('lure', 'abyss-squid'), false, 'Rod and lure discoveries progress independently');
+assert.ok(explorer.game.purchase('lure', 'silver-spoon'));
+assert.ok(explorer.game.purchase('lure', 'blue-minnow'));
+assert.ok(explorer.game.purchase('lure', 'squid-skirt'));
+assert.ok(explorer.game.purchase('lure', 'abyss-squid'));
+assert.ok(Math.max(...explorer.api.rods.map(item => item.price)) <= 10000);
+assert.ok(Math.max(...explorer.api.lures.map(item => item.price)) <= 8500);
+assert.ok(explorer.game.setLocation('gull-cove'));
+assert.equal(explorer.api.createGame().getState().locationId, 'gull-cove');
+assert.equal(explorer.game.setLocation('missing'), false);
+explorer.game.action();
+assert.ok(explorer.game.getState().waitMs >= 4000 && explorer.game.getState().waitMs <= 22000);
+assert.equal(explorer.game.setLocation('cedar-pier'), false, 'Cannot travel during a cast');
+console.log('PASS: distinct fish populations, spot persistence, travel guards, gradual gear discovery, permanent unlocks, and lower top prices');

@@ -13,11 +13,13 @@
 
   // The build embeds the shared shop catalog and its artwork from gear.json.
   const { rods, lures } = /*__GEAR__*/ {};
+  const locations = /*__LOCATIONS__*/ [];
 
   const catalog = items => Object.fromEntries(items.map(item => [item.id, item]));
   const fishById = catalog(fish);
   const rodsById = catalog(rods);
   const luresById = catalog(lures);
+  const locationsById = catalog(locations);
   const gear = {
     rod: { catalog: rodsById, ownedKey: 'ownedRods', equippedKey: 'rodId', starter: rods[0].id },
     lure: { catalog: luresById, ownedKey: 'ownedLures', equippedKey: 'lureId', starter: lures[0].id },
@@ -69,10 +71,10 @@
   }
 
   function save(state) {
-    const { rodId, lureId, coins, ownedRods, ownedLures, inventory, stats } = state;
+    const { rodId, lureId, coins, ownedRods, ownedLures, inventory, stats, gearLevels, locationId } = state;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify({
-        rodId, lureId, coins, ownedRods, ownedLures, inventory, stats,
+        rodId, lureId, coins, ownedRods, ownedLures, inventory, stats, gearLevels, locationId,
       }));
     } catch {
       // The pier also works with browser storage disabled.
@@ -91,6 +93,8 @@
     const coins = Number.isSafeInteger(saved?.coins) && saved.coins >= 0 ? saved.coins : 0;
     const state = {
       phase: 'ready', result: null, stats, biteMs, coins, inventory, fight: null, waitMs: 0,
+      locationId: Object.hasOwn(locationsById, saved?.locationId) ? saved.locationId : locations[0].id,
+      gearLevels: {},
     };
     for (const { ownedKey, equippedKey, starter, catalog: items } of Object.values(gear)) {
       const owned = Array.isArray(saved?.[ownedKey])
@@ -99,16 +103,21 @@
       state[ownedKey] = [...new Set(owned.length ? owned : [starter])];
       state[equippedKey] = state[ownedKey].includes(saved?.[equippedKey]) ? saved[equippedKey] : state[ownedKey][0];
     }
+    for (const [kind, category] of Object.entries(gear)) {
+      const ownedLevel = Math.max(...state[category.ownedKey].map(id => category.catalog[id].tier));
+      const savedLevel = saved?.gearLevels?.[kind];
+      state.gearLevels[kind] = Math.max(ownedLevel, Number.isInteger(savedLevel) && savedLevel >= 1 && savedLevel <= 5 ? savedLevel : 1);
+    }
     return state;
   }
 
-  function drawFish(rod, lure) {
-    const eligible = fish.filter(species => species.minRod <= rod.tier && species.minLure <= lure.tier);
+  function drawFish(rod, lure, location) {
+    const eligible = fish.filter(species => location.fishWeights[species.id] > 0 && species.minRod <= rod.tier && species.minLure <= lure.tier);
     const weights = eligible.map(species => {
       const depth = Math.max(species.minRod, species.minLure);
       const rank = rarities[species.rarity].rank;
       const matchesRod = Math.max(1, 4 - (rod.tier - depth) * 2);
-      return (8 - rank) * matchesRod;
+      return (8 - rank) * matchesRod * location.fishWeights[species.id];
     });
     let total = weights.reduce((sum, weight) => sum + weight, 0);
     const favorite = eligible.findIndex(species => species.id === lure.target);
@@ -143,11 +152,24 @@
     function purchase(kind, id) {
       const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
       const item = category && Object.hasOwn(category.catalog, id) ? category.catalog[id] : null;
-      if (!item || state.phase !== 'ready' || state[category.ownedKey].includes(id) || state.coins < item.price) return false;
+      if (!item || state.phase !== 'ready' || !isGearRevealed(kind, id) || state[category.ownedKey].includes(id) || state.coins < item.price) return false;
       transition({
         coins: state.coins - item.price,
         [category.ownedKey]: [...state[category.ownedKey], id],
+        gearLevels: { ...state.gearLevels, [kind]: Math.max(state.gearLevels[kind], item.tier) },
       }, 'purchase', true);
+      return true;
+    }
+
+    function isGearRevealed(kind, id) {
+      const category = Object.hasOwn(gear, kind) ? gear[kind] : null;
+      const item = category && Object.hasOwn(category.catalog, id) ? category.catalog[id] : null;
+      return Boolean(item && (state[category.ownedKey].includes(id) || item.tier <= state.gearLevels[kind] + 1));
+    }
+
+    function setLocation(id) {
+      if (state.phase !== 'ready' || !Object.hasOwn(locationsById, id)) return false;
+      if (state.locationId !== id) transition({ locationId: id, result: null }, 'location', true);
       return true;
     }
 
@@ -220,7 +242,8 @@
     }
 
     function cast() {
-      const waitMs = 2000 + Math.floor(Math.random() * 18001);
+      const location = locationsById[state.locationId];
+      const waitMs = location.minWaitMs + Math.floor(Math.random() * (location.maxWaitMs - location.minWaitMs + 1));
       stageTimer = setTimeout(() => {
         stageTimer = setTimeout(() => {
           stageTimer = setTimeout(() => finish('miss', 'bite'), biteMs);
@@ -260,14 +283,14 @@
       const { progress, tension, reeling } = state.fight;
       const surge = now < hooked.surgeEnds;
       const surgeSoon = !surge && hooked.nextSurge - now <= 500;
-      const { rod, rank, size } = hooked;
+      const { rod, rank, size, mass } = hooked;
       // Longer battles reward deliberate bursts of reeling. Even the best rod
       // cannot safely hold through a whole fight with a legendary fish.
       const fatigue = 1 - Math.min(0.16, (now - hooked.started) / 250000);
-      const pull = (0.30 + 0.035 * rank + 0.07 * size + (surge ? 0.34 + 0.025 * rank : 0)) * fatigue / rod.control;
+      const pull = (0.30 + 0.035 * rank + 0.07 * size + (surge ? 0.34 + 0.025 * rank : 0)) * fatigue * (0.42 + 0.58 * mass) / rod.control;
       const nextTension = clamp(tension + dt * (reeling ? pull : -0.42));
-      const recovery = (0.055 + 0.012 * rank) * (surge ? 1.6 : 1) * (!reeling && tension < 0.08 ? 1.35 : 1);
-      const winding = 0.21 * rod.power / (1.10 + 0.13 * rank + 0.10 * size) * (surge ? 0.40 : 1);
+      const recovery = (0.055 + 0.012 * rank) * (surge ? 1.6 : 1) * (!reeling && tension < 0.08 ? 1.35 : 1) * (0.5 + 0.5 * mass);
+      const winding = 0.21 * rod.power / (1.10 + 0.13 * rank + 0.10 * size) * (surge ? 0.40 : 1) * (1.65 - 0.65 * mass);
       const nextProgress = clamp(progress + dt * (reeling ? winding : -recovery));
       if (nextTension >= 1) {
         finish('miss', 'snap');
@@ -288,12 +311,13 @@
     function hookFish() {
       clearTimeout(stageTimer);
       const rod = rodsById[state.rodId];
-      const entry = drawFish(rod, luresById[state.lureId]);
+      const entry = drawFish(rod, luresById[state.lureId], locationsById[state.locationId]);
       const species = fishById[entry.fishId];
       const started = performance.now();
       hooked = {
         entry, rod, started, lastReel: started, lastTick: started,
         size: weightFraction(species, entry.weight),
+        mass: clamp(Math.log2(entry.weight + 1) / Math.log2(61)),
         rank: rarities[species.rarity].rank,
         surgeEnds: 0,
         nextSurge: started + 1600 + Math.random() * 1000,
@@ -323,7 +347,7 @@
     }
 
     return {
-      action, purchase, equip, sell, sellGear, gearResaleValue, setReeling,
+      action, purchase, equip, sell, sellGear, gearResaleValue, setReeling, isGearRevealed, setLocation,
       getState: () => state,
       selectLure: id => equip('lure', id),
       subscribe(listener) {
@@ -333,5 +357,5 @@
     };
   }
 
-  window.PierFishing = { fish, lures, rods, rarities, createGame };
+  window.PierFishing = { fish, lures, rods, rarities, locations, createGame };
 })();

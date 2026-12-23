@@ -27,14 +27,18 @@
     </div>
   </header>
   <main>
+    <section class="location-bar" aria-label="Choose a fishing spot">
+      <label for="fishing-location">Fishing spot<select id="fishing-location"></select></label>
+      <p id="location-detail"></p>
+    </section>
     <div class="play-area">
       <section class="pier panel" aria-label="The fishing pier">
         <div class="scene" id="scene">
           <img class="scene-image" src="__SCENE__" alt="A lantern-lit pier overlooking a forest-lined bay at sunset" fetchpriority="high">
           <canvas id="water" aria-hidden="true"></canvas>
           <div class="scene-labels">
-            <span class="scene-label"><span data-icon="pin" aria-hidden="true"></span>Cedar Point Pier</span>
-            <span class="scene-label time-of-day"><span data-icon="sun" aria-hidden="true"></span>Golden hour</span>
+            <span class="scene-label"><span data-icon="pin" aria-hidden="true"></span><span id="location-name">Cedar Point Pier</span></span>
+            <span class="scene-label time-of-day"><span data-icon="sun" aria-hidden="true"></span><span id="location-time">Golden hour</span></span>
           </div>
           <div class="bite-callout" id="bite-callout" hidden aria-hidden="true">
             <strong>Fish on!</strong><span>Hook it now</span><div class="bite-timer"><i></i></div>

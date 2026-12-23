@@ -6,9 +6,11 @@ Breakwater is an offline browser fishing game set on a sunset pier. Open `index.
 
 ## Play
 
-1. Press **Space** to cast. A fish bites 2–20 seconds after the cast.
+1. Choose **Cedar Point Pier** or **Gull Rock Cove**, then press **Space** to cast. The pier has 37 species and abundant shoals (2–14 seconds between cast and bite); the cove has 42 species and more scattered fish (4–22 seconds). Travel is available between casts and your chosen spot is saved.
 2. Press **Space** again to hook it. Reel in short bursts with **Space**, and release when the fish turns or surges. Holding continuously can snap the line; waiting too long lets the fish escape. The on-screen button also supports casting, hooking, and holding to reel.
-3. Sell landed fish at the **Fishmonger** for **VicCoin**. The **Gear shop** stocks **14 rods and 21 lures** across five levels. A new game starts with a free **Basic Rod** and **Basic Lure**, with no coins. Upgrades cost 90–38,000 VicCoin; specialist lures favor particular species. Buy and equip stronger gear to reach rarer fish.
+3. Sell landed fish at the **Fishmonger** for **VicCoin**. The **Gear shop** stocks **14 rods and 21 lures** across five levels. A new game starts with a free **Basic Rod** and **Basic Lure**, with no coins. Upgrades cost 90–10,000 VicCoin; specialist lures favor particular species. Buy and equip stronger gear to reach rarer fish. Higher-level gear begins scrambled; buying a level reveals the next one. Rod and lure collections progress independently, and discoveries remain unlocked after selling gear or reloading.
+
+Small fish create less line tension and reel in faster; heavy fish still need careful timing. The larger angler uses the equipped rod's color, handle, and length, and the actual selected lure is visible on the line. Very occasionally, a wild fish jumps in the distance (scheduled 2–6 minutes apart during visible play, with jumps postponed during battles). Reduced-motion mode disables jumps.
 
 On iPad and other touch screens, use the large **Cast / Hook / Hold to reel** button. Pressing hooks and starts reeling immediately; lift your finger to ease the tension. The fishing control suppresses text selection and long-press menus while the rest of the page remains scrollable.
 
@@ -38,6 +40,7 @@ GitHub Pages publishes from the root of `main`. `CNAME` preserves `fishing.bonan
 | --- | --- |
 | `src/engine.js` | Species, rarity prices, bite timing, reel battles, inventory, and saves |
 | `src/fish.json` | All 56 sea fish, weight ranges, rarities, gear requirements, and artwork settings |
+| `src/locations.json` | Fishing spots, local fish populations, bite frequency, and scene layout |
 | `src/gear.json` | Rods, lures, prices, stats, species preferences, and gear artwork settings |
 | `src/game.js`, `src/page.html`, `src/style.css` | Main screen, player input, and interface updates |
 | `src/angler.js`, `src/art/` | Canvas animation and visual assets |
