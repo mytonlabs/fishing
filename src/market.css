@@ -1,0 +1,205 @@
+.pier-market {
+  width: min(660px, calc(100vw - 28px));
+  max-height: min(750px, calc(100dvh - 26px));
+  padding: 0;
+  color: var(--ink);
+  background: #172728;
+  border: 1px solid #536059;
+  border-radius: 16px;
+  box-shadow: 0 25px 100px #050d0de6;
+  overflow: auto;
+}
+.pier-market[open] { display: flex; flex-direction: column; overflow: hidden; }
+.pier-market::backdrop { background: #071110be; backdrop-filter: blur(4px); }
+.pier-market-head {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: 14px;
+  padding: 21px 24px;
+  background: radial-gradient(ellipse at 87% -49%, #514337, transparent 62%), linear-gradient(120deg, #253735, #202c2b);
+  border-bottom: 1px solid #3b4c49;
+}
+.pier-market-head h2 { font: 400 clamp(25px, 5vw, 37px)/1.02 var(--serif); letter-spacing: -.025em; }
+.pier-market-head p { color: #b7c5ba; font-size: 13px; margin-top: 6px; }
+.pier-market-balance {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  border: 1px solid #715a3f;
+  border-radius: 10px;
+  background: #392f238f;
+}
+.pier-market-balance strong, .pier-market-balance small { display: block; }
+.pier-market-balance strong { color: #ffe0ad; font-size: 15px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pier-market-balance small { color: #e4c69f; font-size: 10px; }
+.pier-market-coin {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border: 1px solid #f5cd91;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #c38d51;
+  background: #edb575;
+  color: #392418;
+  font: 700 14px var(--serif);
+}
+.pier-market-close {
+  width: 33px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #52615b;
+  border-radius: 8px;
+  background: #1c2a27;
+  color: #d3ddd4;
+  font: 400 24px/1 system-ui, sans-serif;
+  padding: 0 0 2px;
+}
+.pier-market-close:hover { background: #344641; }
+.pier-market-view { padding: 14px 24px; min-height: 0; overflow-y: auto; }
+.pier-market-tabs { display: flex; gap: 5px; width: fit-content; margin-bottom: 12px; padding: 3px; border: 1px solid #3a4d49; border-radius: 9px; background: #101f21; }
+.pier-market-tabs button {
+  min-width: 77px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #b5c5bf;
+  font-weight: 650;
+  font-size: 12px;
+}
+.pier-market-tabs button:hover { color: var(--ink); }
+.pier-market-tabs button[aria-selected="true"] { background: #352f24; border-color: #785f45; color: #f0c897; }
+.pier-market-list { display: grid; gap: 8px; }
+.pier-market-row {
+  min-height: 67px;
+  display: grid;
+  grid-template-columns: 61px minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 11px;
+  padding: 7px;
+  background: #1b2e2f;
+  border: 1px solid #344747;
+  border-radius: 9px;
+}
+.pier-market-row.active { border-color: #7a6349; background: #302d26; }
+.pier-market-art {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 61px;
+  min-height: 49px;
+  border: 1px solid #dfe0cd1c;
+  border-radius: 6px;
+  background: radial-gradient(ellipse, var(--market-wash, #53695d), #132223 90%);
+  position: relative;
+  overflow: hidden;
+}
+.pier-market-art img { width: 54px; height: 45px; object-fit: contain; filter: drop-shadow(0 3px 4px #0008); }
+.pier-market-art.rod::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 24px;
+  width: 49px;
+  height: 3px;
+  border-radius: 50% 1px 1px 50%;
+  background: linear-gradient(90deg, #b6d2c3, #788684 61%, #dbc395 61% 66%, #4d3929 66% 70%, #b68b65 70% 91%, #836957 91%);
+  transform: rotate(-35deg);
+  box-shadow: 0 2px 3px #0005;
+}
+.pier-market-art.rod::before {
+  content: '';
+  position: absolute;
+  left: 35px;
+  top: 21px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #b8c5c6;
+  background: #647576;
+  border-radius: 50%;
+  box-shadow: 0 2px 3px #0007;
+}
+.pier-market-art.lure::after {
+  content: '';
+  display: block;
+  width: 13px;
+  height: 19px;
+  border: solid 2px #b4c6bc;
+  border-top: 0;
+  border-radius: 1px 1px 9px 9px;
+  transform: rotate(-22deg);
+}
+.pier-market-art.fish::after {
+  content: '';
+  display: block;
+  width: 37px;
+  height: 20px;
+  background: linear-gradient(#98c4af, #628985, #b1c8b9);
+  clip-path: polygon(0 50%, 17% 24%, 35% 18%, 47% 3%, 58% 17%, 74% 34%, 100% 10%, 92% 50%, 100% 90%, 74% 66%, 48% 82%, 25% 80%, 10% 62%);
+}
+.pier-market-name { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 7px; row-gap: 2px; }
+.pier-market-name strong { font-size: 14px; font-weight: 700; }
+.pier-market-meta { color: #b0c1ba; font-size: 11px; margin-top: 3px; }
+.pier-market-stats { color: #e4c69f; font-size: 10px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.pier-market-rank { font-size: 9px; font-weight: 740; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.pier-market-rank.common { color: #b4cabc; }
+.pier-market-rank.uncommon { color: #9ee1ad; }
+.pier-market-rank.rare { color: #a0dbef; }
+.pier-market-rank.epic { color: #ddbbf8; }
+.pier-market-rank.legendary { color: #ffd18b; }
+.pier-market-row.is-equipped .pier-market-side { color: #f1c697; font-size: 12px; font-weight: 650; }
+.pier-market-row .pier-market-button, .pier-market-row .pier-market-side { min-width: 95px; text-align: center; }
+.pier-market-button {
+  background: #edb575;
+  border: 1px solid #f6cc97;
+  border-radius: 7px;
+  min-height: 35px;
+  padding: 6px 10px;
+  color: #302117;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.pier-market-button:hover:not(:disabled, [aria-disabled="true"]) { background: #fbd19d; }
+.pier-market-button:is(:disabled, [aria-disabled="true"]) { background: #2a3935; border-color: #3e4f48; color: #a9b5a6; }
+.pier-market-button.secondary:not(:disabled, [aria-disabled="true"]) { background: #344a43; border-color: #4a665a; color: #e0eee0; }
+.pier-market-button.secondary:hover:not(:disabled, [aria-disabled="true"]) { background: #415e53; }
+.pier-market-empty { padding: 22px 10px; color: #b5c5bf; text-align: center; }
+.pier-market-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 67px;
+  padding: 11px 24px 12px;
+  border-top: 1px solid #3b4d48;
+  background: #142223;
+}
+.pier-market-feedback { flex: 1 1 115px; color: #a6d8b8; font-size: 12px; }
+.pier-market-summary strong, .pier-market-summary span { display: block; }
+.pier-market-summary strong { color: #ffce91; text-align: left; font-size: 15px; }
+.pier-market-summary span { color: #aebfb7; font-size: 10px; }
+.pier-market-link { border: 0; background: transparent; padding: 6px 0; color: #e9c497; text-decoration: underline; text-underline-offset: .16em; font-weight: 650; font-size: 12px; }
+.pier-market-link:hover { color: #fff0d6; }
+@media (max-width: 430px) {
+  .pier-market-head, .pier-market-view, .pier-market-footer { padding-inline: 12px; }
+  .pier-market-head { gap: 8px; }
+  .pier-market-head p, .pier-market-meta { font-size: 10px; }
+  .pier-market-row { grid-template-columns: 43px minmax(0, 1fr) max-content; gap: 6px; }
+  .pier-market-art { width: 43px; }
+  .pier-market-art img { width: 38px; }
+  .pier-market-art.rod::before { left: 27px; }
+  .pier-market-art.rod::after { left: 3px; width: 38px; }
+  .pier-market-name strong, .pier-market-summary strong { font-size: 12px; }
+  .pier-market-button, .pier-market-link, .pier-market-feedback { font-size: 11px; }
+  .pier-market-button { padding-inline: 7px; }
+  .pier-market-row .pier-market-button, .pier-market-row .pier-market-side { min-width: 74px; }
+  .pier-market-feedback:not(:empty) { order: 4; flex-basis: 100%; }
+  .pier-market-feedback:empty { flex-basis: 0; }
+}

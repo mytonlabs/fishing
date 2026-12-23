@@ -1,0 +1,162 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'Breakwater.html'), 'utf8');
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1]);
+assert.equal(scripts.length, 5);
+for (const script of scripts) new vm.Script(script);
+assert.ok(!/\/\*__[A-Z_]+__\*\/|<!--__[A-Z_]+__-->|__SCENE__/.test(html), 'Build must resolve all asset placeholders');
+const art = JSON.parse(scripts[4].match(/const art = (\{[^\n]+\});/)[1]);
+
+function setup({ seed = 1, saved, legacy } = {}) {
+  let now = 0, nextId = 0, randomSeed = seed;
+  const timers = new Map(), storage = new Map();
+  if (saved) storage.set('breakwater.fishing.v2', JSON.stringify(saved));
+  if (legacy) storage.set('breakwater.fishing.v1', JSON.stringify(legacy));
+  const math = Object.create(Math);
+  math.random = () => ((randomSeed = randomSeed * 16807 % 2147483647) - 1) / 2147483646;
+  const context = vm.createContext({
+    window: { localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) } },
+    Math: math, performance: { now: () => now },
+    setTimeout: (fn, ms) => { const id = ++nextId; timers.set(id, { fn, at: now + ms }); return id; },
+    setInterval: (fn, ms) => { const id = ++nextId; timers.set(id, { fn, at: now + ms, interval: ms }); return id; },
+    clearTimeout: id => timers.delete(id), clearInterval: id => timers.delete(id),
+  });
+  vm.runInContext(scripts[0], context);
+  const api = context.window.PierFishing;
+  const game = api.createGame();
+  function step() {
+    const first = [...timers.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+    assert.ok(first, 'The game must schedule its next event');
+    const [id, timer] = first;
+    now = timer.at;
+    if (timer.interval) timer.at += timer.interval; else timers.delete(id);
+    timer.fn();
+  }
+  function hook() {
+    assert.ok(game.action());
+    step(); assert.equal(game.getState().phase, 'waiting');
+    step(); assert.equal(game.getState().phase, 'biting');
+    assert.ok(game.action());
+    assert.equal(game.getState().phase, 'fighting');
+  }
+  function battle(strategy = 'paced') {
+    const start = now;
+    let reeling = true, warning = false, surges = 0;
+    for (let ticks = 0; game.getState().phase === 'fighting' && ticks < 1000; ticks++) {
+      const fight = game.getState().fight;
+      assert.ok(fight.progress >= 0 && fight.progress <= 1);
+      assert.ok(fight.tension >= 0 && fight.tension <= 1);
+      warning ||= fight.surgeSoon;
+      surges += Number(fight.surge);
+      if (strategy === 'paced') {
+        if (fight.tension > (fight.surge ? .42 : .65)) reeling = false;
+        if (fight.tension < (fight.surge ? .14 : .26)) reeling = true;
+      }
+      game.setReeling(strategy === 'hold' ? true : strategy === 'idle' ? false : reeling);
+      step();
+    }
+    assert.equal(game.getState().phase, 'ready');
+    return { ...game.getState().result, seconds: (now - start) / 1000, warning, surges };
+  }
+  return { api, game, hook, battle, step };
+}
+
+const initial = setup();
+assert.equal(initial.api.rods.length, 14);
+assert.equal(initial.api.lures.length, 21);
+assert.equal(initial.api.fish.length, 56);
+assert.equal(new Set(initial.api.fish.map(species => species.id)).size, 56);
+for (const species of initial.api.fish) {
+  assert.ok(species.minKg > 0 && species.maxKg > species.minKg);
+  assert.ok(initial.api.rarities[species.rarity]);
+  assert.ok(initial.api.rods.some(rod => rod.tier >= species.minRod));
+  assert.ok(initial.api.lures.some(lure => lure.tier >= species.minLure));
+}
+assert.equal(initial.game.getState().coins, 0);
+assert.equal(initial.game.getState().rodId, 'worn-rod');
+assert.equal(initial.game.getState().lureId, 'plain-hook');
+assert.equal(initial.api.rods[0].price, 0);
+assert.equal(initial.api.lures[0].price, 0);
+assert.equal(initial.api.rods[0].name, 'Basic Rod');
+assert.equal(initial.api.lures[0].name, 'Basic Lure');
+for (const item of [...initial.api.rods, ...initial.api.lures]) {
+  assert.ok(art[item.id]?.[0].startsWith('data:image/'), `Missing embedded art for ${item.id}`);
+  assert.ok(Number.isInteger(item.tier) && item.tier >= 1 && item.tier <= 5);
+  assert.ok(Number.isSafeInteger(item.price) && item.price >= 0);
+}
+assert.equal(new Set([...initial.api.rods, ...initial.api.lures].map(item => item.id)).size, 35);
+for (const lure of initial.api.lures) {
+  assert.ok(Number.isFinite(lure.attraction) && lure.attraction >= 0);
+  if (lure.target) assert.ok(initial.api.fish.some(species => species.id === lure.target && species.minLure <= lure.tier));
+}
+for (const species of initial.api.fish) assert.ok(art[species.id]);
+assert.equal(initial.game.purchase('rod', 'wooden-rod'), false);
+assert.equal(initial.game.equip('rod', 'leviathan-rod'), false);
+console.log('PASS: 56 sea fish, 14 rods, 21 lures, free basic loadout, embedded artwork, and purchase restrictions');
+
+let shortest = Infinity, longest = 0;
+for (const [rodId, lureId] of [
+  ['worn-rod', 'plain-hook'], ['wooden-rod', 'shrimp-jig'],
+  ['fiberglass-rod', 'blue-minnow'], ['carbon-rod', 'squid-skirt'],
+  ['deepwater-rod', 'deep-glow'], ['leviathan-rod', 'sail-dancer'],
+]) {
+  for (let seed = 1; seed <= 12; seed++) {
+    const saved = { rodId, lureId, ownedRods: [rodId], ownedLures: [lureId] };
+    const paced = setup({ seed: seed * 617, saved });
+    paced.hook();
+    assert.equal(paced.game.equip('rod', 'worn-rod'), false, 'Cannot change gear during a fight');
+    const result = paced.battle();
+    assert.equal(result.type, 'catch', `${rodId}/${lureId}, seed ${seed}: ${result.reason}`);
+    assert.ok(result.warning && result.surges > 0, 'Battles must telegraph and include surges');
+    assert.ok(result.seconds > (rodId === 'worn-rod' ? 8 : 3), 'Battles must require sustained effort');
+    shortest = Math.min(shortest, result.seconds); longest = Math.max(longest, result.seconds);
+    const held = setup({ seed: seed * 617, saved }); held.hook();
+    const heldResult = held.battle('hold');
+    const species = paced.api.fish.find(fish => fish.id === result.fishId);
+    if (rodId === 'worn-rod' || paced.api.rarities[species.rarity].rank >= 3) {
+      assert.equal(heldResult.reason, 'snap', 'Holding through a challenging fight must snap the line');
+    }
+  }
+}
+const abandoned = setup(); abandoned.hook();
+assert.equal(abandoned.battle('idle').reason, 'escape');
+const missed = setup(); missed.game.action(); missed.step(); missed.step(); missed.step();
+assert.equal(missed.game.getState().result.reason, 'bite');
+console.log(`PASS: 72 paced battles land fish (${shortest.toFixed(1)}–${longest.toFixed(1)} seconds); holding through challenging fights snaps the line; idle fish escape; missed bites time out`);
+
+initial.hook();
+const firstCatch = initial.battle();
+const savedCatch = initial.api.createGame().getState();
+assert.equal(savedCatch.inventory.length, 1);
+assert.equal(savedCatch.inventory[0].fishId, firstCatch.fishId);
+assert.equal(savedCatch.stats.total, 1);
+assert.equal(savedCatch.stats.fish[firstCatch.fishId].best, firstCatch.weight);
+
+const trading = setup({ saved: { coins: 500, inventory: [{ fishId: 'mackerel', weight: 2.2 }] } });
+assert.ok(trading.game.purchase('rod', 'wooden-rod'));
+assert.equal(trading.game.getState().coins, 140);
+assert.equal(trading.game.purchase('rod', 'wooden-rod'), false);
+assert.ok(trading.game.equip('rod', 'wooden-rod'));
+const sale = trading.game.sell();
+assert.equal(sale.count, 1); assert.equal(sale.value, 58);
+assert.equal(trading.game.getState().coins, 198);
+assert.equal(trading.game.sell(), null);
+const restored = trading.api.createGame().getState();
+assert.equal(restored.rodId, 'wooden-rod'); assert.equal(restored.coins, 198);
+assert.equal(restored.inventory.length, 0);
+const oldSave = setup({ saved: {
+  coins: 1234, rodId: 'carbon-rod', lureId: 'prism-jig',
+  ownedRods: ['worn-rod', 'wooden-rod', 'fiberglass-rod', 'carbon-rod', 'deepwater-rod'],
+  ownedLures: ['plain-hook', 'silver-spoon', 'shrimp-jig', 'blue-minnow', 'squid-skirt', 'prism-jig', 'deep-glow'],
+  stats: { fish: { tuna: { count: 4, best: 40 } } },
+} }).game.getState();
+assert.equal(oldSave.coins, 1234); assert.equal(oldSave.rodId, 'carbon-rod');
+assert.equal(oldSave.lureId, 'prism-jig'); assert.equal(oldSave.ownedRods.length, 5);
+assert.equal(oldSave.ownedLures.length, 7); assert.equal(oldSave.stats.fish.tuna.best, 40);
+const legacy = setup({ legacy: { stats: { fish: { cod: { count: 2, best: 8 } } } } }).game.getState();
+assert.equal(legacy.stats.fish.cod.count, 2);
+console.log('PASS: buy/equip/sell/reload, existing gear and coin preservation, and legacy catch log migration');

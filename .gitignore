@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.env
+.env.*
+!.env.example
+work/
+*.zip
+*.tar
+*.tar.gz
+.DS_Store
+Thumbs.db

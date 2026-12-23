@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c1d">
+  <link rel="icon" href="data:,">
+  <title>Breakwater · Pier Fishing</title>
+  <style>/*__STYLES__*/
+/*__MARKET_CSS__*/</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" data-icon="hook" aria-hidden="true"></span>
+        <div><h1>Breakwater</h1><p>Pier fishing</p></div>
+      </div>
+      <nav class="header-controls" aria-label="Pier services">
+        <div class="wallet"><span class="coin" aria-hidden="true">V</span><strong id="vic-balance">0</strong><span>VicCoin</span></div>
+        <button id="open-market" class="header-button" type="button"><span data-icon="basket" aria-hidden="true"></span>Fishmonger</button>
+        <button id="open-gear" class="header-button" type="button"><span data-icon="tackle" aria-hidden="true"></span>Gear shop</button>
+        <button id="music" class="music-button" type="button" aria-pressed="false" aria-label="Toggle pier music and sound">
+          <span data-icon="music-off" aria-hidden="true"></span><span id="music-label">Sound off</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="play-area">
+      <section class="pier panel" aria-label="The fishing pier">
+        <div class="scene" id="scene">
+          <img class="scene-image" src="__SCENE__" alt="A lantern-lit pier overlooking a forest-lined bay at sunset" fetchpriority="high">
+          <canvas id="water" aria-hidden="true"></canvas>
+          <div class="scene-labels">
+            <span class="scene-label"><span data-icon="pin" aria-hidden="true"></span>Cedar Point Pier</span>
+            <span class="scene-label time-of-day"><span data-icon="sun" aria-hidden="true"></span>Golden hour</span>
+          </div>
+          <div class="bite-callout" id="bite-callout" hidden aria-hidden="true">
+            <strong>Fish on!</strong><span>Hook it now</span><div class="bite-timer"><i></i></div>
+          </div>
+          <div class="battle" id="battle" hidden>
+            <div class="battle-heading"><div><span class="rarity" id="battle-rarity"></span><strong id="battle-fish"></strong></div><span class="battle-prompt" id="battle-prompt">Hold to reel</span></div>
+            <div class="battle-meter"><span>Land fish</span><progress id="battle-progress" value="0" max="100" aria-label="Reeling progress"></progress></div>
+            <div class="battle-meter"><span>Line tension</span><progress id="battle-tension" class="tension" value="0" max="100" aria-label="Line tension"></progress></div>
+          </div>
+          <div class="catch-card" id="catch-card" hidden aria-hidden="true">
+            <img id="catch-image" src="__FISH_MACKEREL__" alt="">
+            <div><p id="catch-note"></p><strong id="catch-name"></strong><span id="catch-weight"></span><span id="catch-record" class="catch-record" hidden></span></div>
+          </div>
+        </div>
+        <div class="pier-controls" id="pier-controls">
+          <div class="status">
+            <span class="status-icon" data-icon="waves" aria-hidden="true"></span>
+            <div aria-live="assertive" aria-atomic="true"><strong id="status-title">Ready to fish</strong><p id="status-detail">Cast your line and watch for a bite.</p></div>
+          </div>
+          <button type="button" class="action" id="action" aria-keyshortcuts="Space Enter"><span data-icon="cast" aria-hidden="true"></span><span id="action-label">Cast line</span><kbd aria-hidden="true">Space</kbd></button>
+        </div>
+      </section>
+      <aside class="tackle panel" aria-labelledby="tackle-title">
+        <div class="tackle-heading">
+          <span class="tackle-icon" data-icon="tackle" aria-hidden="true"></span>
+          <div><h2 id="tackle-title">Your gear</h2><p>Equipped for this cast</p></div>
+        </div>
+        <div class="loadout">
+          <button type="button" id="rod-loadout" class="loadout-item" aria-label="Change fishing rod">
+            <span class="loadout-image"><img id="rod-image" alt=""></span>
+            <span><small>Rod</small><strong id="rod-name">Basic Rod</strong><span id="rod-info"></span></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+          <button type="button" id="lure-loadout" class="loadout-item" aria-label="Change fishing lure">
+            <span class="loadout-image"><img id="lure-image" alt=""></span>
+            <span><small>Lure</small><strong id="lure-name">Basic Lure</strong><span id="lure-info"></span></span>
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div class="crate">
+          <div class="crate-heading"><span data-icon="basket" aria-hidden="true"></span><h3>Fish crate</h3></div>
+          <p id="crate-count">No fish to sell yet.</p>
+          <button type="button" class="crate-button" id="visit-market">Visit fishmonger<span aria-hidden="true">→</span></button>
+        </div>
+        <div class="pier-tip"><span data-icon="info" aria-hidden="true"></span><p>Reel with <strong>Space</strong> in short bursts. Watch for a turn, ease off during surges, then reel again before the fish escapes.</p></div>
+      </aside>
+    </div>
+    <section class="log" aria-labelledby="log-title">
+      <div class="log-heading">
+        <div class="log-title"><span data-icon="book" aria-hidden="true"></span><h2 id="log-title">Catch log</h2></div>
+        <div class="log-progress"><span id="log-count">0 / __SPECIES_COUNT__ species caught</span><progress id="log-progress" value="0" max="__SPECIES_COUNT__" aria-label="Species caught"></progress></div>
+      </div>
+      <div class="species-list" id="species-list"></div>
+    </section>
+  </main>
+  <!--__MARKET_HTML__-->
+  <script>/*__ENGINE__*/</script>
+  <script>/*__AUDIO__*/</script>
+  <script>/*__ANGLER__*/</script>
+  <script>/*__MARKET_JS__*/</script>
+  <script>/*__GAME__*/</script>
+</body>
+</html>

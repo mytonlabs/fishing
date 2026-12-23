@@ -1,0 +1,27 @@
+<dialog class="pier-market" id="pier-market" aria-labelledby="pier-market-title">
+  <div class="pier-market-head">
+    <div><h2 id="pier-market-title">Fishmonger</h2><p id="pier-market-subtitle">Sell your catch for VicCoin.</p></div>
+    <div class="pier-market-balance" aria-label="VicCoin balance">
+      <span class="pier-market-coin" aria-hidden="true">V</span>
+      <div><strong id="pier-market-coins">0</strong><small>VicCoin</small></div>
+    </div>
+    <form method="dialog"><button type="submit" class="pier-market-close" aria-label="Close market">×</button></form>
+  </div>
+  <section id="pier-sell-view" class="pier-market-view" aria-label="Your catch for sale">
+    <p id="pier-market-empty" class="pier-market-empty">Your crate is empty. Land a fish to bring it to market.</p>
+    <div class="pier-market-list" id="pier-market-fish"></div>
+  </section>
+  <section id="pier-shop-view" class="pier-market-view" aria-label="Fishing equipment for sale" hidden>
+    <div class="pier-market-tabs" role="tablist" aria-label="Equipment type">
+      <button id="pier-rod-tab" role="tab" type="button" data-kind="rod" aria-selected="true" aria-controls="pier-market-gear">Rods</button>
+      <button id="pier-lure-tab" role="tab" type="button" data-kind="lure" aria-selected="false" aria-controls="pier-market-gear" tabindex="-1">Lures</button>
+    </div>
+    <div class="pier-market-list" id="pier-market-gear" role="tabpanel" aria-labelledby="pier-rod-tab"></div>
+  </section>
+  <footer class="pier-market-footer">
+    <div class="pier-market-summary" id="pier-market-summary"><strong id="pier-market-total">0 VicCoin</strong><span>Crate value</span></div>
+    <p class="pier-market-feedback" id="pier-market-feedback" role="status" aria-atomic="true"></p>
+    <button class="pier-market-button" id="pier-sell-all" type="button">Sell all</button>
+    <button class="pier-market-link" id="pier-market-switch" type="button">Browse tackle</button>
+  </footer>
+</dialog>
